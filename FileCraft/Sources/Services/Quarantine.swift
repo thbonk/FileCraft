@@ -64,6 +64,21 @@ nonisolated internal enum Quarantine {
     return ([padding + updatedFlags] + fields.dropFirst().map(String.init)).joined(separator: ";")
   }
 
+  // MARK: - Copying
+
+  /// Gives the copy `destination` the quarantine of `source` unchanged, after `copyfile(3)` copied the attributes.
+  ///
+  /// In a signed FileCraft, `copyfile` writes the quarantine anew with an empty time and agent, so that the copy no
+  /// longer tells when and with which application the original was downloaded; an unsigned build keeps them. A
+  /// source without quarantine leaves the copy as it is. A copy that refuses the attribute, such as a read-only
+  /// file, keeps what `copyfile` wrote, whose flags are the original's.
+  internal static func copyAttribute(from source: URL, to destination: URL) {
+    guard let value = try? attributeValue(of: source), (try? attributeValue(of: destination)) != value else {
+      return
+    }
+    try? setAttributeValue(value, of: destination)
+  }
+
   /// Whether `url` is an application bundle, whose quarantine decides about translocation.
   internal static func isApplicationBundle(_ url: URL) -> Bool {
     var isDirectory: ObjCBool = false
