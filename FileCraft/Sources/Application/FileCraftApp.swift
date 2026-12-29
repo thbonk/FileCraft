@@ -55,7 +55,8 @@ import SwiftUI
         let settings = SettingsStore()
         await FinderReplacement().applyAtLaunch(
           quitsFinder: settings.value(for: SettingsKeys.quitsFinderOnLaunch),
-          hidesDesktop: settings.value(for: SettingsKeys.hidesFinderDesktop))
+          hidesDesktop: settings.value(for: SettingsKeys.hidesFinderDesktop),
+          usesFileCraftDesktop: settings.value(for: SettingsKeys.usesFileCraftDesktop))
       }
     }
     Task {
@@ -72,6 +73,13 @@ import SwiftUI
         Task { await HelperSelfTest.run() }
       }
     #endif
+  }
+
+  /// The desktop appears at launch only while "Use FileCraft desktop" is on, and never in the test host or in a copy
+  /// that hands its requests to a FileCraft already running.
+  internal static var presentsDesktopAtLaunch: Bool {
+    SettingsStore().value(for: SettingsKeys.usesFileCraftDesktop) && AppEnvironment.isTestHost == false
+      && InstanceHandover.isActive == false
   }
 
   // MARK: - Body
@@ -94,6 +102,33 @@ import SwiftUI
       ToolsCommands()
       HelpCommands()
     }
+
+    // FileCraft's desktop over the wallpaper (desktop capability). It takes no open requests, has no menu commands of
+    // its own and is never restored; the Integration pane opens and closes it.
+    Window("Desktop", id: DesktopView.windowID) {
+      DesktopView(model: .shared)
+        .background {
+          DesktopWindowConfigurator()
+        }
+    }
+    .defaultAppStorage(AppEnvironment.userDefaults)
+    .windowLevel(.desktop)
+    .windowStyle(.plain)
+    .windowBackgroundDragBehavior(.disabled)
+    .windowResizability(.contentMinSize)
+    .restorationBehavior(.disabled)
+    .commandsRemoved()
+    .handlesExternalEvents(matching: [])
+    .defaultLaunchBehavior(Self.presentsDesktopAtLaunch ? .presented : .suppressed)
+
+    // Opened from the Integration pane and from the desktop's background menu.
+    Window("Desktop Options", id: DesktopView.optionsWindowID) {
+      DesktopOptionsView()
+    }
+    .defaultAppStorage(AppEnvironment.userDefaults)
+    .windowResizability(.contentSize)
+    .restorationBehavior(.disabled)
+    .commandsRemoved()
 
     // One Get Info window per item; opening an item's window again brings the existing one forward.
     Settings {

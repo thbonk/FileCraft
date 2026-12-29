@@ -35,4 +35,17 @@ internal struct TestHostTests {
     #expect(AppEnvironment.isTestHost)
     #expect(browserWindows.isEmpty)
   }
+
+  @Test
+  internal func `The test host shows no desktop, even with the FileCraft desktop turned on`() {
+    let settings = SettingsStore()
+    let wasOn = settings.value(for: SettingsKeys.usesFileCraftDesktop)
+    defer { settings.set(wasOn, for: SettingsKeys.usesFileCraftDesktop) }
+    settings.set(true, for: SettingsKeys.usesFileCraftDesktop)
+
+    let desktopWindows = NSApp.windows.compactMap(\.identifier?.rawValue).filter { $0.hasPrefix(DesktopView.windowID) }
+
+    #expect(FileCraftApp.presentsDesktopAtLaunch == false)
+    #expect(desktopWindows.isEmpty)
+  }
 }

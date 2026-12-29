@@ -127,6 +127,13 @@ internal final class TabModel: Identifiable {
   internal private(set) var reloadGeneration = 0
   /// The pane that holds the tab; the pane sets it.
   @ObservationIgnored internal weak var pane: PaneModel?
+  /// The desktop that shows the tab; nil for tabs of browser windows, which reach their window through `pane`.
+  @ObservationIgnored internal weak var desktop: (any FileCommandContext)?
+
+  /// The browser window or desktop whose file commands act on the tab.
+  internal var commandContext: (any FileCommandContext)? {
+    pane?.window ?? desktop
+  }
   /// Where double-clicked folders open; tests replace it instead of changing the user's settings.
   @ObservationIgnored internal var folderOpeningBehavior: () -> FolderOpeningBehavior = {
     SettingsStore().value(for: SettingsKeys.folderOpeningBehavior)
@@ -344,7 +351,7 @@ internal final class TabModel: Identifiable {
       reference
     case .search(let query):
       query.origin
-    case .computer, .tag:
+    case .computer, .tag, .desktop:
       nil
     }
   }
@@ -472,6 +479,11 @@ internal final class TabModel: Identifiable {
   internal func open(_ items: [FileItem]) {
     openFiles(items.filter { opensAsFolder($0) == false })
     let folders = items.filter(opensAsFolder)
+    guard desktop == nil else {
+      // The desktop has no tabs to open further folders in, so each folder opens in a new window.
+      folders.forEach(openFolder)
+      return
+    }
     guard let first = folders.first else {
       return
     }
@@ -487,7 +499,7 @@ internal final class TabModel: Identifiable {
     case .newTab:
       openInNewTabs([folder])
     case .newWindow:
-      guard let window = pane?.window, let reference = try? FileReference(url: folder.url) else {
+      guard let window = commandContext, let reference = try? FileReference(url: folder.url) else {
         navigate(toFolder: folder.url)
         return
       }
@@ -538,7 +550,7 @@ internal final class TabModel: Identifiable {
     for file in files where archives.contains(file.url) == false {
       WorkspaceActions.open(file.url)
     }
-    if archives.isEmpty == false, let commands = pane?.window?.fileCommands {
+    if archives.isEmpty == false, let commands = commandContext?.fileCommands {
       Task { await commands.expand(archives) }
     }
   }
@@ -865,7 +877,7 @@ internal final class TabModel: Identifiable {
       let newURL = try await renameService.rename(item.url, to: newName)
       renamingItemID = nil
       selectionModel.select(newURL.path(percentEncoded: false))
-      pane?.window?.fileCommands.undoRegistrar.registerRename(of: item.url, to: newURL)
+      commandContext?.fileCommands.undoRegistrar.registerRename(of: item.url, to: newURL)
       return .renamed
     } catch {
       return .failed(error.localizedDescription)

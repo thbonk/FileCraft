@@ -21,7 +21,21 @@
 import Foundation
 import Observation
 
-/// The file commands of one browser window: creating, duplicating, aliasing, trashing, putting back, deleting and
+/// What the file commands act on: a browser window, or FileCraft's desktop.
+internal protocol FileCommandContext: AnyObject {
+  /// The tab whose selection and folder the commands use.
+  var activeTab: TabModel { get }
+  /// The other pane of a dual-pane window; nil in single-pane windows and on the desktop.
+  var otherPane: PaneModel? { get }
+  /// The file commands that act on `activeTab`.
+  var fileCommands: FileCommandModel { get }
+  /// The items Get Info opens info windows for; the window's or desktop's view opens them.
+  var infoWindowRequest: [FileReference] { get set }
+  /// Opens a new browser window showing `location`.
+  func requestNewWindow(showing location: Location)
+}
+
+/// The file commands of one browser window or of the desktop: creating, duplicating, aliasing, trashing, putting back, deleting and
 /// ejecting, with their undo actions and alerts. They act on the active tab.
 @Observable
 internal final class FileCommandModel {
@@ -55,8 +69,8 @@ internal final class FileCommandModel {
   /// The Copy To… or Move To… whose destination sheet is shown.
   internal var destinationRequest: DestinationRequest?
 
-  /// The window whose active tab the commands act on.
-  @ObservationIgnored internal weak var window: BrowserWindowModel?
+  /// The window or desktop whose active tab the commands act on.
+  @ObservationIgnored internal weak var window: (any FileCommandContext)?
   /// The window's undo manager, which the window view hands over.
   @ObservationIgnored internal weak var undoManager: UndoManager?
 
@@ -68,6 +82,7 @@ internal final class FileCommandModel {
   @ObservationIgnored private let volumes: () -> [Volume]
   @ObservationIgnored private let clipboard: FileClipboard
   @ObservationIgnored private let pasteboardURLs: () -> [URL]
+  @ObservationIgnored private let ejectVolume: @Sendable (URL) async -> EjectResult
 
   /// Registers undo actions with the window's undo manager.
   internal var undoRegistrar: FileUndoRegistrar {
@@ -88,7 +103,8 @@ internal final class FileCommandModel {
     settings: SettingsStore = SettingsStore(),
     volumes: @escaping () -> [Volume] = { SidebarSources.shared.volumes },
     clipboard: FileClipboard = .shared,
-    pasteboardURLs: @escaping () -> [URL] = { PasteboardActions.fileURLs() }
+    pasteboardURLs: @escaping () -> [URL] = { PasteboardActions.fileURLs() },
+    ejectVolume: @escaping @Sendable (URL) async -> EjectResult = { await VolumeActions.eject($0) }
   ) {
     self.creator = creator
     self.trash = trash
@@ -98,6 +114,7 @@ internal final class FileCommandModel {
     self.volumes = volumes
     self.clipboard = clipboard
     self.pasteboardURLs = pasteboardURLs
+    self.ejectVolume = ejectVolume
   }
 
   // MARK: - Availability
@@ -441,7 +458,18 @@ internal final class FileCommandModel {
   // MARK: - Trash
 
   /// File > Move to Trash: moves `urls` to the Trash; items that cannot go there are offered for deletion.
+  ///
+  /// Volumes among `urls`, as the desktop shows them, are ejected instead, as in Finder; volumes that cannot be
+  /// ejected, such as the startup disk, stay where they are without an error.
   internal func moveToTrash(_ urls: [URL]) async {
+    let volumesByPath = Dictionary(volumes().map { ($0.url.comparablePath, $0) }) { first, _ in first }
+    let volumeURLs = urls.filter { volumesByPath[$0.comparablePath] != nil || $0.comparablePath == "/" }
+    for url in volumeURLs {
+      if let volume = volumesByPath[url.comparablePath], volume.canEject {
+        await eject(volume)
+      }
+    }
+    let urls = urls.filter { volumeURLs.contains($0) == false }
     guard urls.isEmpty == false else {
       return
     }
@@ -524,7 +552,7 @@ internal final class FileCommandModel {
 
   /// Ejects `volume`, explaining in an alert when it is in use or ejecting fails.
   internal func eject(_ volume: Volume) async {
-    switch await VolumeActions.eject(volume.url) {
+    switch await ejectVolume(volume.url) {
     case .ejected:
       break
     case .busy:

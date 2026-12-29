@@ -66,7 +66,7 @@ internal struct DefaultFileViewerToggle: View {
 
 // MARK: - Integration
 
-/// The Integration pane: the terminal, FileCraft as the default file viewer and the shelf.
+/// The Integration pane: the terminal, FileCraft as the default file viewer, the shelf, and Finder and its desktop.
 internal struct IntegrationSettingsPane: View {
 
   /// The picker's tag for Other…, which lets the user choose any application.
@@ -78,6 +78,9 @@ internal struct IntegrationSettingsPane: View {
   private var removesShelfItemsAfterDrag = SettingsKeys.removesShelfItemsAfterDrag.defaultValue
   @AppStorage(SettingsKeys.quitsFinderOnLaunch.name) private var quitsFinderOnLaunch = SettingsKeys.quitsFinderOnLaunch.defaultValue
   @AppStorage(SettingsKeys.hidesFinderDesktop.name) private var hidesFinderDesktop = SettingsKeys.hidesFinderDesktop.defaultValue
+  @AppStorage(SettingsKeys.usesFileCraftDesktop.name)
+  private var usesFileCraftDesktop = SettingsKeys.usesFileCraftDesktop.defaultValue
+  @Environment(\.openWindow) private var openWindow
   @State private var isConfirmingQuitFinder = false
 
   @State private var isChoosingTerminal = false
@@ -104,10 +107,23 @@ internal struct IntegrationSettingsPane: View {
           Text("Quit Finder when FileCraft launches")
           Text("Finder starts again when FileCraft quits.")
         }
-        Toggle(isOn: $hidesFinderDesktop) {
+        Toggle(isOn: hidesFinderDesktopToggle) {
           Text("Hide Finder's desktop")
           Text("The desktop shows no icons, also while FileCraft is not running. Turn this off before you remove FileCraft.")
         }
+        .disabled(usesFileCraftDesktop)
+        Toggle(isOn: $usesFileCraftDesktop) {
+          Text("Use FileCraft desktop")
+          Text("FileCraft shows the items of your Desktop folder and your disks in place of Finder's desktop, while FileCraft is running.")
+        }
+        LabeledContent {
+          Button("Desktop Options…") {
+            openWindow(id: DesktopView.optionsWindowID)
+          }
+        } label: {
+          Text("Choose the disks shown on the desktop, and the size and position of icons and names.")
+        }
+        .disabled(usesFileCraftDesktop == false)
       }
     }
     .alert("Quit Finder when FileCraft launches?", isPresented: $isConfirmingQuitFinder) {
@@ -124,8 +140,22 @@ internal struct IntegrationSettingsPane: View {
       }
     }
     .onChange(of: hidesFinderDesktop) { _, hidesDesktop in
+      // While the FileCraft desktop is on, Finder's desktop stays hidden whatever this setting says.
+      guard usesFileCraftDesktop == false else {
+        return
+      }
       Task {
         await FinderReplacement().setHidesDesktop(hidesDesktop)
+      }
+    }
+    .onChange(of: usesFileCraftDesktop) { _, usesDesktop in
+      // Turning it off closes the desktop window itself, which watches the setting.
+      if usesDesktop {
+        openWindow(id: DesktopView.windowID)
+      }
+      let hidesDesktop = hidesFinderDesktop
+      Task {
+        await FinderReplacement().setUsesFileCraftDesktop(usesDesktop, hidesDesktop: hidesDesktop)
       }
     }
     .fileImporter(isPresented: $isChoosingTerminal, allowedContentTypes: [.application]) { result in
@@ -134,6 +164,15 @@ internal struct IntegrationSettingsPane: View {
       }
     }
 
+  }
+
+  /// "Hide Finder's desktop" shows as on while the FileCraft desktop is on, which hides Finder's desktop too.
+  private var hidesFinderDesktopToggle: Binding<Bool> {
+    Binding {
+      hidesFinderDesktop || usesFileCraftDesktop
+    } set: { isOn in
+      hidesFinderDesktop = isOn
+    }
   }
 
   /// Turning the option on asks first, because some system features need Finder.
@@ -281,9 +320,12 @@ internal struct AdvancedSettingsPane: View {
     let settings = SettingsStore()
     let wasFileViewer = settings.value(for: SettingsKeys.usesFileCraftAsFileViewer)
     let quitFinder = settings.value(for: SettingsKeys.quitsFinderOnLaunch)
-    let hidDesktop = settings.value(for: SettingsKeys.hidesFinderDesktop)
+    let hidDesktop = FinderReplacement.hidesFinderDesktop(
+      hidesDesktop: settings.value(for: SettingsKeys.hidesFinderDesktop),
+      usesFileCraftDesktop: settings.value(for: SettingsKeys.usesFileCraftDesktop))
     settings.resetAll()
     settings.applyWindowRestoration()
+    DesktopLayoutStore.shared.reset()
     if wasFileViewer {
       try? DefaultFileViewer().apply(usesFileCraft: false)
     }

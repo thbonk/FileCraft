@@ -36,7 +36,7 @@ nonisolated internal struct ClosedTab: Identifiable, Sendable {
 ///
 /// The secondary pane survives while dual pane is hidden, so showing it again restores its tabs.
 @Observable
-internal final class BrowserWindowModel {
+internal final class BrowserWindowModel: FileCommandContext {
 
   // MARK: - Properties
 

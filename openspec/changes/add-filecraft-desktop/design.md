@@ -22,7 +22,9 @@ The desktop must look and behave like Finder's: a window over the wallpaper, und
 
 Alternative considered: an `NSPanel` with an `NSHostingView`, created by the app delegate. Rejected: it falls outside SwiftUI's scene graph, so focused values, `openWindow` and the environment would have to be bridged by hand.
 
-### D2: AppKit window settings (needs the owner's approval, extends D9)
+### D2: AppKit window settings (extends D9)
+
+Approved by the project owner on 2026-12-29: the `DesktopWindowConfigurator` and exactly the AppKit settings in the table below; anything else needs separate approval.
 
 SwiftUI offers the window level but not Spaces and Mission Control behavior or a frame that follows the main display. A `DesktopWindowConfigurator`, a zero-size `NSViewRepresentable` in the desktop's background, reaches the hosting `NSWindow` in `viewDidMoveToWindow` and sets:
 
@@ -39,7 +41,7 @@ The main display is `NSScreen.screens.first`, not `NSScreen.main`, which follows
 
 A new `Location.desktop` case: `folderURL` is `~/Desktop`, so New Folder, Paste and the other folder commands work unchanged; its `DirectoryListing` merges the Desktop folder's items with the volumes `DesktopVolumeFilter` lets through, and follows both through `DirectoryWatcher` and `VolumeMonitor`. A `DesktopModel` owns that `TabModel` (icon view settings from the desktop options, `folderOpeningBehavior` fixed to new windows, navigation disabled) and a `FileCommandModel`.
 
-`FileCommandModel.window` becomes a small protocol, `FileCommandContext` (`activeTab`, `otherPane`), which `BrowserWindowModel` and `DesktopModel` adopt; the desktop has no other pane. The desktop publishes `.focusedSceneValue(\.desktop, model)`. `BrowserCommands` resolves its target from `browserWindow ?? desktop` for the File and Edit commands; tab, pane, Go and View commands ignore the desktop, and Go commands with the desktop active open a new browser window.
+`FileCommandModel.window` becomes a small protocol, `FileCommandContext` (`activeTab`, `otherPane`), which `BrowserWindowModel` and `DesktopModel` adopt; the desktop has no other pane. The desktop publishes `.focusedSceneValue(\.desktop, model)`. `BrowserCommands` resolves its target from `browserWindow ?? desktop` for the File and Edit commands; tab, pane, Go and View commands ignore the desktop, and Go commands with the desktop active open a new browser window, except Go > Desktop (⇧⌘D), which keeps the desktop active and does nothing else (decided by the project owner on 2026-12-29).
 
 Alternative considered: a hidden `BrowserWindowModel` with one tab. Rejected: every tab, pane and navigation command would then need a guard against the desktop.
 
@@ -77,5 +79,4 @@ Additive and off by default. Users who have "Hide Finder's desktop" on keep it; 
 
 ## Open Questions
 
-- The owner must approve the AppKit touch points of D2 before implementation (guideline: no AppKit unless required).
-- Should Go > Desktop (⇧⌘D) with the desktop active open a browser window, as specified, or select the desktop? Proposed: open a browser window, as Finder does.
+None. Both earlier questions were decided by the project owner on 2026-12-29: the AppKit touch points of D2 are approved, and Go > Desktop with the desktop active keeps the desktop active (D3).

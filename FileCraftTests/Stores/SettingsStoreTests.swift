@@ -166,6 +166,44 @@ internal final class SettingsStoreTests {
   }
 
   @Test
+  internal func `The FileCraft desktop is off and its options have Finder's defaults`() {
+    #expect(store.value(for: SettingsKeys.usesFileCraftDesktop) == false)
+    #expect(store.value(for: SettingsKeys.desktopShowsInternalDisks))
+    #expect(store.value(for: SettingsKeys.desktopShowsExternalDisks))
+    #expect(store.value(for: SettingsKeys.desktopShowsDiskImages))
+    #expect(store.value(for: SettingsKeys.desktopShowsServers) == false)
+    #expect(store.value(for: SettingsKeys.desktopIconSize) == 64)
+    #expect(store.value(for: SettingsKeys.desktopTextSize) == .medium)
+    #expect(store.value(for: SettingsKeys.desktopLabelPosition) == .bottom)
+    #expect(store.value(for: SettingsKeys.desktopSortOrder) == DesktopSortOrder.none)
+  }
+
+  @Test(arguments: [false, true])
+  internal func `Restore Defaults of Integration and Reset All Settings turn the desktop off and reset its options`(resetsAll: Bool) {
+    store.set(true, for: SettingsKeys.usesFileCraftDesktop)
+    store.set(true, for: SettingsKeys.desktopShowsServers)
+    store.set(false, for: SettingsKeys.desktopShowsDiskImages)
+    store.set(128, for: SettingsKeys.desktopIconSize)
+    store.set(.large, for: SettingsKeys.desktopTextSize)
+    store.set(.right, for: SettingsKeys.desktopLabelPosition)
+    store.set(.kind, for: SettingsKeys.desktopSortOrder)
+
+    if resetsAll {
+      store.resetAll()
+    } else {
+      store.restoreDefaults(of: .integration)
+    }
+
+    #expect(store.value(for: SettingsKeys.usesFileCraftDesktop) == false)
+    #expect(store.value(for: SettingsKeys.desktopShowsServers) == false)
+    #expect(store.value(for: SettingsKeys.desktopShowsDiskImages))
+    #expect(store.value(for: SettingsKeys.desktopIconSize) == 64)
+    #expect(store.value(for: SettingsKeys.desktopTextSize) == .medium)
+    #expect(store.value(for: SettingsKeys.desktopLabelPosition) == .bottom)
+    #expect(store.value(for: SettingsKeys.desktopSortOrder) == DesktopSortOrder.none)
+  }
+
+  @Test
   internal func `Every key has a unique name`() {
     let names = SettingsKeys.all.map(\.name)
 

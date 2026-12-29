@@ -50,6 +50,16 @@ internal final class StoreWriter {
     }
   }
 
+  /// Removes the file after the writes so far have finished.
+  internal func delete() {
+    let previousWrite = pendingWrite
+    let storage = storage
+    pendingWrite = Task {
+      await previousWrite?.value
+      await storage.delete()
+    }
+  }
+
   /// Waits until every write so far has finished.
   internal func waitForPendingWrites() async {
     await pendingWrite?.value

@@ -83,6 +83,9 @@ internal struct PaneView: View {
             await tab.listing.loadTaggedItems(name)
           case .search(let query):
             await tab.listing.observeSearch(query, sizeUnits: sizeUnits)
+          case .desktop:
+            // Browser windows never show the desktop location; the desktop window loads it itself.
+            break
           }
         }
       if layout.isStatusBarVisible {

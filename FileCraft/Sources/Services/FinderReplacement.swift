@@ -128,10 +128,15 @@ internal struct FinderReplacement {
 
   // MARK: - Launch and Quit
 
-  /// At launch: hides Finder's desktop again if the setting is on and something showed it, and quits Finder when that
-  /// setting is on. A desktop the user hid without FileCraft stays hidden.
-  internal func applyAtLaunch(quitsFinder: Bool, hidesDesktop: Bool) async {
-    if hidesDesktop, desktop.showsDesktop {
+  /// Whether Finder's desktop must be hidden: "Use FileCraft desktop" hides it as "Hide Finder's desktop" does.
+  internal static func hidesFinderDesktop(hidesDesktop: Bool, usesFileCraftDesktop: Bool) -> Bool {
+    hidesDesktop || usesFileCraftDesktop
+  }
+
+  /// At launch: hides Finder's desktop again if "Hide Finder's desktop" or "Use FileCraft desktop" is on and something
+  /// showed it, and quits Finder when that setting is on. A desktop the user hid without FileCraft stays hidden.
+  internal func applyAtLaunch(quitsFinder: Bool, hidesDesktop: Bool, usesFileCraftDesktop: Bool = false) async {
+    if Self.hidesFinderDesktop(hidesDesktop: hidesDesktop, usesFileCraftDesktop: usesFileCraftDesktop), desktop.showsDesktop {
       await setHidesDesktop(true, restartsFinder: quitsFinder == false)
     }
     if quitsFinder {
@@ -166,5 +171,15 @@ internal struct FinderReplacement {
     }
     await finder.quit()
     await finder.launch()
+  }
+
+  /// Turns "Use FileCraft desktop" on or off. On hides Finder's desktop unless it is hidden already; off shows it
+  /// again only while "Hide Finder's desktop" is off.
+  internal func setUsesFileCraftDesktop(_ usesFileCraftDesktop: Bool, hidesDesktop: Bool, restartsFinder: Bool = true) async {
+    let hides = Self.hidesFinderDesktop(hidesDesktop: hidesDesktop, usesFileCraftDesktop: usesFileCraftDesktop)
+    guard hides != (desktop.showsDesktop == false) else {
+      return
+    }
+    await setHidesDesktop(hides, restartsFinder: restartsFinder)
   }
 }

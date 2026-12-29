@@ -36,7 +36,8 @@ internal struct FileItemContextMenu: View {
       Button("Open") {
         tab.open(items)
       }
-      if items.contains(where: tab.opensAsFolder) {
+      // The desktop has no tabs; its folders open in new windows.
+      if tab.pane != nil, items.contains(where: tab.opensAsFolder) {
         Button("Open in New Tab") {
           tab.openInNewTabs(items)
         }
@@ -58,7 +59,7 @@ internal struct FileItemContextMenu: View {
         tab.quickLook(items)
       }
       Button("Get Info") {
-        tab.pane?.window?.infoWindowRequest = urls.compactMap { try? FileReference(url: $0) }
+        tab.commandContext?.infoWindowRequest = urls.compactMap { try? FileReference(url: $0) }
       }
       if items.count == 1, let item = items.first {
         if item.isPackage {
@@ -95,7 +96,7 @@ internal struct FileItemContextMenu: View {
         }
       }
       Divider()
-      if tab.pane?.window?.fileCommands.canPutBack(urls) == true {
+      if tab.commandContext?.fileCommands.canPutBack(urls) == true {
         Button("Put Back") {
           run { await $0.putBack(urls) }
         }
@@ -178,7 +179,7 @@ internal struct FileItemContextMenu: View {
 
   /// Runs a file command of the tab's window.
   private func run(_ command: @escaping @MainActor (FileCommandModel) async -> Void) {
-    guard let commands = tab.pane?.window?.fileCommands else {
+    guard let commands = tab.commandContext?.fileCommands else {
       return
     }
     Task {
@@ -222,10 +223,10 @@ extension View {
         tab.beginRename(item)
       }
       .accessibilityAction(named: Text("Get Info")) {
-        tab.pane?.window?.infoWindowRequest = [try? FileReference(url: item.url)].compactMap { $0 }
+        tab.commandContext?.infoWindowRequest = [try? FileReference(url: item.url)].compactMap { $0 }
       }
       .accessibilityAction(named: Text("Move to Trash")) {
-        guard let commands = tab.pane?.window?.fileCommands else {
+        guard let commands = tab.commandContext?.fileCommands else {
           return
         }
         Task {
@@ -268,7 +269,7 @@ internal struct FileBackgroundContextMenu: View {
       }
       .disabled(PasteboardActions.fileURLs().isEmpty)
       Button("Get Info") {
-        tab.pane?.window?.infoWindowRequest = [try? FileReference(url: target)].compactMap { $0 }
+        tab.commandContext?.infoWindowRequest = [try? FileReference(url: target)].compactMap { $0 }
       }
     }
     Divider()
@@ -302,7 +303,7 @@ internal struct FileBackgroundContextMenu: View {
   // MARK: - Private
 
   private func run(_ command: @escaping @MainActor (FileCommandModel) async -> Void) {
-    guard let commands = tab.pane?.window?.fileCommands else {
+    guard let commands = tab.commandContext?.fileCommands else {
       return
     }
     // File commands act on the active pane; the menu may belong to the other one.
@@ -398,7 +399,7 @@ internal struct FileKeyHandler {
   /// F7 creates a new folder and F8 moves the selection to the Trash, when the function-key setting is on. F5
   /// and F6 are the shortcuts of Tools > Copy to Other Pane and Move to Other Pane.
   private func handleFunctionKey(_ key: KeyEquivalent, selected: [FileItem]) -> KeyPress.Result {
-    guard SettingsStore().value(for: SettingsKeys.usesFunctionKeys), let commands = tab.pane?.window?.fileCommands else {
+    guard SettingsStore().value(for: SettingsKeys.usesFunctionKeys), let commands = tab.commandContext?.fileCommands else {
       return .ignored
     }
     let urls = selected.map(\.url)

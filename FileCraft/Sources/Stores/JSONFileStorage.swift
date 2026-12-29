@@ -56,4 +56,10 @@ nonisolated internal struct JSONFileStorage: Sendable {
     try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
     try data.write(to: fileURL, options: .atomic)
   }
+
+  /// Removes the file; a missing file is no error.
+  @concurrent
+  internal func delete() async {
+    try? FileManager.default.removeItem(at: fileURL)
+  }
 }

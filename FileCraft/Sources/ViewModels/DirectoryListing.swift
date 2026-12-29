@@ -156,6 +156,73 @@ internal final class DirectoryListing {
     state = .loaded
   }
 
+  // MARK: - Desktop
+
+  /// Shows the mounted volumes of `volumes` first, in the order given, followed by the items of `folder`, the user's
+  /// Desktop folder. Both stay current, the folder through FSEvents and the volumes through every value `volumes`
+  /// delivers, until the calling task is cancelled.
+  internal func observeDesktop(_ folder: URL, includingHiddenItems: Bool, volumes: AsyncStream<[Volume]>) async {
+    guard isStatic == false else {
+      return
+    }
+    loadGeneration += 1
+    let changes = DirectoryWatcher.changes(in: folder)
+    state = .loading
+    await withDiscardingTaskGroup { group in
+      group.addTask {
+        await self.reloadDesktopFolder(folder, includingHiddenItems: includingHiddenItems)
+        for await _ in changes {
+          await self.reloadDesktopFolder(folder, includingHiddenItems: includingHiddenItems)
+        }
+      }
+      group.addTask {
+        for await shownVolumes in volumes {
+          await self.reloadDesktopVolumes(shownVolumes)
+        }
+      }
+    }
+  }
+
+  /// The volume shown by a desktop item, by item ID.
+  internal private(set) var desktopVolumes: [String: Volume] = [:]
+  @ObservationIgnored private var desktopFolderItems: [FileItem] = []
+  @ObservationIgnored private var desktopVolumeItems: [FileItem] = []
+
+  private func reloadDesktopFolder(_ folder: URL, includingHiddenItems: Bool) async {
+    let loadedItems: [FileItem]
+    do {
+      loadedItems = try await service.contentsOfDirectory(at: folder, includingHiddenItems: includingHiddenItems)
+    } catch {
+      // A missing or unreadable Desktop folder leaves the volumes on the desktop.
+      loadedItems = []
+    }
+    guard Task.isCancelled == false else {
+      return
+    }
+    desktopFolderItems = loadedItems
+    publishDesktopItems()
+  }
+
+  private func reloadDesktopVolumes(_ volumes: [Volume]) async {
+    let loadedItems = await service.items(at: volumes.map(\.url))
+    guard Task.isCancelled == false else {
+      return
+    }
+    desktopVolumeItems = loadedItems
+    // Volumes that could not be read have no item, so items and volumes are matched by path.
+    let volumesByPath = Dictionary(volumes.map { ($0.url.comparablePath, $0) }) { first, _ in first }
+    desktopVolumes = Dictionary(
+      loadedItems.compactMap { item in volumesByPath[item.url.comparablePath].map { (item.id, $0) } }) { first, _ in first }
+    publishDesktopItems()
+  }
+
+  private func publishDesktopItems() {
+    let volumeIDs = Set(desktopVolumeItems.map(\.id))
+    items = desktopVolumeItems + desktopFolderItems.filter { volumeIDs.contains($0.id) == false }
+    availableCapacity = nil
+    state = .loaded
+  }
+
   /// Shows `items` that the privileged helper listed for a folder FileCraft may not read, as Authenticate to View
   /// does; the next change on disk loads the folder normally again.
   internal func showPrivilegedItems(_ items: [FileItem]) {

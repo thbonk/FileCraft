@@ -292,8 +292,16 @@ internal struct IconFileView: View {
   }
 }
 
-/// One item of icon view: icon or thumbnail, name or its editor, and optional item info.
-private struct IconCell: View {
+/// One item of icon view and of the desktop: icon or thumbnail, name or its editor, and optional item info.
+internal struct IconCell: View {
+
+  /// How the name is drawn.
+  internal enum LabelStyle {
+    /// On a window's background.
+    case standard
+    /// Over the wallpaper, which can be light or dark: white with a shadow, as Finder's desktop.
+    case desktop
+  }
 
   let item: FileItem
   let name: String
@@ -304,6 +312,7 @@ private struct IconCell: View {
   let tab: TabModel
   let sizeUnits: SizeUnits
   let locale: Locale
+  var labelStyle: LabelStyle = .standard
 
   var body: some View {
     let isLabelBelow = settings.labelPosition == .bottom
@@ -326,7 +335,8 @@ private struct IconCell: View {
             .multilineTextAlignment(isLabelBelow ? .center : .leading)
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
-            .foregroundStyle(isSelected ? Color.white : Color.primary)
+            .foregroundStyle(isSelected || labelStyle == .desktop ? Color.white : Color.primary)
+            .shadow(color: labelStyle == .desktop && isSelected == false ? .black.opacity(0.8) : .clear, radius: 2, y: 1)
             .background {
               RoundedRectangle(cornerRadius: 4)
                 .fill(isSelected ? Color.accentColor : Color.clear)

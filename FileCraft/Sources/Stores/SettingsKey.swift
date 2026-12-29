@@ -195,6 +195,19 @@ nonisolated internal enum SettingsKeys {
   internal static let removesShelfItemsAfterDrag = SettingsKey("integration.removesShelfItemsAfterDrag", default: false, pane: .integration)
   internal static let quitsFinderOnLaunch = SettingsKey("integration.quitsFinderOnLaunch", default: false, pane: .integration)
   internal static let hidesFinderDesktop = SettingsKey("integration.hidesFinderDesktop", default: false, pane: .integration)
+  /// Whether FileCraft shows its own desktop in place of Finder's.
+  internal static let usesFileCraftDesktop = SettingsKey("integration.usesFileCraftDesktop", default: false, pane: .integration)
+
+  // The desktop options, part of the Integration pane so that its Restore Defaults resets them.
+  internal static let desktopShowsInternalDisks = SettingsKey("integration.desktop.showsInternalDisks", default: true, pane: .integration)
+  internal static let desktopShowsExternalDisks = SettingsKey("integration.desktop.showsExternalDisks", default: true, pane: .integration)
+  internal static let desktopShowsDiskImages = SettingsKey("integration.desktop.showsDiskImages", default: true, pane: .integration)
+  internal static let desktopShowsServers = SettingsKey("integration.desktop.showsServers", default: false, pane: .integration)
+  /// The desktop's icon size in points.
+  internal static let desktopIconSize = SettingsKey("integration.desktop.iconSize", default: 64.0, pane: .integration)
+  internal static let desktopTextSize = SettingsKey("integration.desktop.textSize", default: BrowserTextSize.medium, pane: .integration)
+  internal static let desktopLabelPosition = SettingsKey("integration.desktop.labelPosition", default: LabelPosition.bottom, pane: .integration)
+  internal static let desktopSortOrder = SettingsKey("integration.desktop.sortOrder", default: DesktopSortOrder.none, pane: .integration)
 
   // MARK: - Advanced
 
@@ -248,6 +261,15 @@ nonisolated internal enum SettingsKeys {
     AnySettingsKey(removesShelfItemsAfterDrag),
     AnySettingsKey(quitsFinderOnLaunch),
     AnySettingsKey(hidesFinderDesktop),
+    AnySettingsKey(usesFileCraftDesktop),
+    AnySettingsKey(desktopShowsInternalDisks),
+    AnySettingsKey(desktopShowsExternalDisks),
+    AnySettingsKey(desktopShowsDiskImages),
+    AnySettingsKey(desktopShowsServers),
+    AnySettingsKey(desktopIconSize),
+    AnySettingsKey(desktopTextSize),
+    AnySettingsKey(desktopLabelPosition),
+    AnySettingsKey(desktopSortOrder),
     AnySettingsKey(sizeUnits),
   ]
 }

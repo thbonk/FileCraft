@@ -34,6 +34,23 @@ internal struct DraggedFile: Identifiable, Transferable {
   }
 }
 
+extension DropKeys {
+
+  /// The forced operation: AppKit leaves only copy with ⌥, only move with ⌘ and only alias with ⌥⌘.
+  internal init(suggested operations: DropOperation.Set) {
+    switch operations {
+    case .alias:
+      self = .alias
+    case .copy:
+      self = .copy
+    case .move:
+      self = .move
+    default:
+      self = .none
+    }
+  }
+}
+
 extension View {
 
   /// Makes the items of a file view draggable: dragging a selected item drags the whole selection.
@@ -74,7 +91,7 @@ private struct FileDropTarget: ViewModifier {
     content
       .dropDestination(for: URL.self, isEnabled: folder != nil) { urls, session in
         endHovering()
-        guard let folder, let commands = tab?.pane?.window?.fileCommands else {
+        guard let folder, let commands = tab?.commandContext?.fileCommands else {
           return
         }
         let keys = Self.keys(of: session.suggestedOperations)
@@ -128,18 +145,8 @@ private struct FileDropTarget: ViewModifier {
     }
   }
 
-  /// The forced operation: AppKit leaves only copy with ⌥, only move with ⌘ and only alias with ⌥⌘.
   private static func keys(of operations: DropOperation.Set) -> DropKeys {
-    switch operations {
-    case .alias:
-      .alias
-    case .copy:
-      .copy
-    case .move:
-      .move
-    default:
-      .none
-    }
+    DropKeys(suggested: operations)
   }
 
   // MARK: - Spring Loading

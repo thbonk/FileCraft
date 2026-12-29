@@ -29,7 +29,8 @@ internal final class AppDelegate: NSObject, NSApplicationDelegate {
   /// The number of recent folders the Dock menu lists.
   internal static let dockFolderLimit = 5
 
-  /// Opens a browser window; browser windows set it when they appear, because only SwiftUI can open them.
+  /// Opens a browser window; browser windows and the desktop set it when they appear, because only SwiftUI can open
+  /// them.
   internal static var openBrowserWindow: (() -> Void)?
 
   /// The recent folders, most recent first; tests replace it.
@@ -44,6 +45,24 @@ internal final class AppDelegate: NSObject, NSApplicationDelegate {
 
   internal func applicationDidFinishLaunching(_ notification: Notification) {
     InstanceHandover.finish()
+  }
+
+  // MARK: - Reopening
+
+  /// A click on the Dock icon opens a browser window when only FileCraft's desktop is shown: the desktop is a visible
+  /// window, so AppKit would otherwise do nothing.
+  internal func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+    let identifiers = sender.windows.filter { $0.isVisible || $0.isMiniaturized }.compactMap(\.identifier?.rawValue)
+    guard Self.opensBrowserWindowOnReopen(visibleWindowIDs: identifiers) else {
+      return true
+    }
+    Self.openBrowserWindow?()
+    return false
+  }
+
+  /// Whether reopening must open a browser window itself: the desktop is shown and no browser window is.
+  internal static func opensBrowserWindowOnReopen(visibleWindowIDs: [String]) -> Bool {
+    visibleWindowIDs.contains { $0.hasPrefix(DesktopView.windowID) } && visibleWindowIDs.contains { $0.hasPrefix("browser") } == false
   }
 
   // MARK: - Dock Menu

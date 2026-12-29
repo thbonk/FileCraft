@@ -30,6 +30,9 @@ nonisolated internal enum Location: Codable, Hashable, Sendable {
   case tag(String)
   /// The results of a Subfolders or This Mac search.
   case search(SearchQuery)
+  /// FileCraft's desktop: a Desktop folder, normally `~/Desktop`, together with the mounted volumes the desktop
+  /// options show.
+  case desktop(FileReference)
 
   // MARK: - Properties
 
@@ -37,6 +40,8 @@ nonisolated internal enum Location: Codable, Hashable, Sendable {
   internal var folderURL: URL? {
     switch self {
     case .folder(let reference):
+      reference.lastKnownURL
+    case .desktop(let reference):
       reference.lastKnownURL
     case .computer, .tag, .search:
       nil
@@ -54,6 +59,8 @@ nonisolated internal enum Location: Codable, Hashable, Sendable {
       name
     case .search(let query):
       Self.searchTitle(for: query.parameters)
+    case .desktop:
+      String(localized: "Desktop")
     }
   }
 
@@ -68,7 +75,15 @@ nonisolated internal enum Location: Codable, Hashable, Sendable {
       "tag"
     case .search:
       "magnifyingglass"
+    case .desktop:
+      "menubar.dock.rectangle"
     }
+  }
+
+  /// The desktop location for the user's Desktop folder.
+  internal static var userDesktop: Location {
+    let url = StandardLocation.desktop.url() ?? URL.desktopDirectory
+    return .desktop((try? FileReference(url: url)) ?? FileReference(unresolvedURL: url))
   }
 
   /// The search shown at this location, or nil for other locations.

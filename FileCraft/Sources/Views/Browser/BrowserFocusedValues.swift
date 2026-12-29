@@ -26,4 +26,6 @@ extension FocusedValues {
   /// The tab whose file view, or a view inside it, has keyboard focus. Commands whose shortcuts also edit text,
   /// such as ⌘⌫, act only then, so that they never trash files while a text field has focus.
   @Entry internal var focusedFileTab: TabModel?
+  /// FileCraft's desktop while it is the key window. The File and Edit commands act on it as on a browser window.
+  @Entry internal var desktop: DesktopModel?
 }

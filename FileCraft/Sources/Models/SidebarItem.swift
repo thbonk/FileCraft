@@ -44,7 +44,7 @@ nonisolated internal enum SidebarItem: Hashable, Sendable {
       return .computer
     case .tag(let name):
       return .tag(name)
-    case .search:
+    case .search, .desktop:
       return nil
     case .folder(let reference):
       let path = reference.lastKnownPath.comparablePath

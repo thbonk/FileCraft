@@ -34,11 +34,67 @@ internal struct FileViewContainer: View {
 
   internal var body: some View {
     content
+      .modifier(FileViewSupport(tab: tab))
+      // Items dropped between the items, onto the view's background, go into the tab's folder.
+      .fileDropTarget(tab.folderURL, tab: tab)
+  }
+
+  // MARK: - Private
+
+  @ViewBuilder
+  private var content: some View {
+    switch tab.listing.state {
+    case .failed(let failure):
+      FolderFailureView(failure: failure) {
+        Task { await tab.authenticateToView() }
+      }
+      // Without this the message takes only its ideal height and the pane's bars gather around it.
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    default:
+      // An empty folder keeps its file view, which takes keyboard focus and offers Paste, drops and the background
+      // menu; the message lies on top without taking clicks.
+      fileView
+        .overlay {
+          if tab.listing.items.isEmpty {
+            if tab.listing.state == .loading {
+              DelayedProgressView()
+            } else if tab.listing.state == .loaded {
+              ContentUnavailableView("Folder Is Empty", systemImage: "folder")
+                .allowsHitTesting(false)
+            }
+          }
+        }
+    }
+  }
+
+  @ViewBuilder
+  private var fileView: some View {
+    switch tab.viewSettings.viewMode {
+    case .icons:
+      IconFileView(tab: tab)
+    case .list:
+      ListFileView(tab: tab)
+    case .columns:
+      ColumnFileView(tab: tab)
+    }
+  }
+}
+
+/// What every file view of a tab needs, in browser windows and on the desktop: the Quick Look panel, which follows the
+/// selection, the focused tab for menu commands, the pasteboard, Open With > Other…, and the tab's alerts.
+internal struct FileViewSupport: ViewModifier {
+
+  // MARK: - Properties
+
+  internal let tab: TabModel
+
+  // MARK: - Body
+
+  internal func body(content: Content) -> some View {
+    content
       .quickLookPreview(quickLookURL, in: tab.quickLookURL == nil ? [] : tab.quickLookURLs)
       .focusedValue(\.focusedFileTab, tab)
       .modifier(FilePasteboardSupport(tab: tab))
-      // Items dropped between the items, onto the view's background, go into the tab's folder.
-      .fileDropTarget(tab.folderURL, tab: tab)
       .onChange(of: tab.selection) {
         tab.selectionDidChange()
       }
@@ -88,44 +144,6 @@ internal struct FileViewContainer: View {
   }
 
   // MARK: - Private
-
-  @ViewBuilder
-  private var content: some View {
-    switch tab.listing.state {
-    case .failed(let failure):
-      FolderFailureView(failure: failure) {
-        Task { await tab.authenticateToView() }
-      }
-      // Without this the message takes only its ideal height and the pane's bars gather around it.
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-    default:
-      // An empty folder keeps its file view, which takes keyboard focus and offers Paste, drops and the background
-      // menu; the message lies on top without taking clicks.
-      fileView
-        .overlay {
-          if tab.listing.items.isEmpty {
-            if tab.listing.state == .loading {
-              DelayedProgressView()
-            } else if tab.listing.state == .loaded {
-              ContentUnavailableView("Folder Is Empty", systemImage: "folder")
-                .allowsHitTesting(false)
-            }
-          }
-        }
-    }
-  }
-
-  @ViewBuilder
-  private var fileView: some View {
-    switch tab.viewSettings.viewMode {
-    case .icons:
-      IconFileView(tab: tab)
-    case .list:
-      ListFileView(tab: tab)
-    case .columns:
-      ColumnFileView(tab: tab)
-    }
-  }
 
   private var quickLookURL: Binding<URL?> {
     Binding {
@@ -254,7 +272,7 @@ private struct FilePasteboardSupport: ViewModifier {
   }
 
   private func paste(_ urls: [URL]) {
-    guard let commands = tab.pane?.window?.fileCommands else {
+    guard let commands = tab.commandContext?.fileCommands else {
       return
     }
     Task { await commands.paste(urls) }

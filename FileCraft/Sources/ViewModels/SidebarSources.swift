@@ -67,6 +67,22 @@ internal final class SidebarSources {
     }
   }
 
+  /// The mounted volumes that `filter` lets through, in the sidebar's order: now and after every change, for as long
+  /// as the consumer iterates.
+  internal func volumeUpdates(filter: DesktopVolumeFilter) -> AsyncStream<[Volume]> {
+    let (stream, continuation) = AsyncStream.makeStream(of: [Volume].self, bufferingPolicy: .bufferingNewest(1))
+    let task = Task {
+      for await volumes in Observations({ self.volumes }) {
+        continuation.yield(filter.filter(volumes))
+      }
+      continuation.finish()
+    }
+    continuation.onTermination = { _ in
+      task.cancel()
+    }
+    return stream
+  }
+
   // MARK: - Private
 
   private func observeVolumesAndLoadTags() async {

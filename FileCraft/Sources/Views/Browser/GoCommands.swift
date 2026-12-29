@@ -21,7 +21,8 @@
 import SwiftUI
 
 /// The Go menu: history, the enclosing folder, recent folders and the standard locations. Commands act on
-/// the active tab of the key browser window.
+/// the active tab of the key browser window; while the desktop is active, recent folders and locations open in a new
+/// browser window, except Go > Desktop, which keeps the desktop active.
 internal struct GoCommands: Commands {
 
   // MARK: - Properties
@@ -29,6 +30,8 @@ internal struct GoCommands: Commands {
   internal let recents: RecentsStore
 
   @FocusedValue(\.browserWindow) private var window
+  /// FileCraft's desktop while it is the key window: recent folders and locations open in a new browser window.
+  @FocusedValue(\.desktop) private var desktop
 
   /// Whether iCloud Drive is turned on; checked once per launch.
   private static let showsICloudDrive = StandardLocation.isICloudDriveAvailable()
@@ -83,7 +86,11 @@ internal struct GoCommands: Commands {
     Menu("Recent Folders") {
       ForEach(recents.folders, id: \.lastKnownPath) { folder in
         Button(Location.folder(folder).displayName, systemImage: "folder") {
-          window?.activeTab.navigate(to: .folder(folder))
+          if let window {
+            window.activeTab.navigate(to: .folder(folder))
+          } else {
+            desktop?.requestNewWindow(showing: .folder(folder))
+          }
         }
       }
       if recents.folders.isEmpty == false {
@@ -94,22 +101,24 @@ internal struct GoCommands: Commands {
       }
       .disabled(recents.folders.isEmpty)
     }
-    .disabled(window == nil)
+    .disabled(window == nil && desktop == nil)
   }
 
   private func locationButton(_ location: StandardLocation) -> some View {
     Button(location.title) {
-      guard let tab = window?.activeTab else {
-        return
-      }
-      if let url = location.url() {
-        tab.navigate(toFolder: url)
-      } else {
-        tab.navigate(to: .computer)
+      if let tab = window?.activeTab {
+        if let url = location.url() {
+          tab.navigate(toFolder: url)
+        } else {
+          tab.navigate(to: .computer)
+        }
+      } else if let desktop, location != .desktop {
+        let target = location.url().flatMap { try? FileReference(url: $0) }.map(Location.folder) ?? .computer
+        desktop.requestNewWindow(showing: target)
       }
     }
     .keyboardShortcut(location.keyboardShortcut)
-    .disabled(window == nil)
+    .disabled(window == nil && desktop == nil)
   }
 }
 

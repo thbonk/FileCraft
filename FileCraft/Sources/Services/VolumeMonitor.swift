@@ -19,6 +19,7 @@
  */
 
 import AppKit
+import DiskArbitration
 import Foundation
 
 /// A change in the set of mounted volumes.
@@ -43,7 +44,11 @@ nonisolated internal struct VolumeMonitor: Sendable {
     .volumeIsInternalKey,
     .volumeIsLocalKey,
     .volumeIsRootFileSystemKey,
+    .volumeUUIDStringKey,
   ]
+
+  /// DiskArbitration's device model of disk images' volumes.
+  private static let diskImageDeviceModel = "Disk Image"
 
   // MARK: - Volumes
 
@@ -110,6 +115,20 @@ nonisolated internal struct VolumeMonitor: Sendable {
       isRemovable: values.volumeIsRemovable ?? false,
       isInternal: values.volumeIsInternal ?? true,
       isLocal: values.volumeIsLocal ?? true,
-      isRootFileSystem: values.volumeIsRootFileSystem ?? false)
+      isRootFileSystem: values.volumeIsRootFileSystem ?? false,
+      isDiskImage: isDiskImage(at: url),
+      uuid: values.volumeUUIDString)
+  }
+
+  /// Asks DiskArbitration for the volume's device model; URL resource values do not tell disk images apart.
+  private static func isDiskImage(at url: URL) -> Bool {
+    guard let session = DASessionCreate(kCFAllocatorDefault),
+      let disk = DADiskCreateFromVolumePath(kCFAllocatorDefault, session, url as CFURL),
+      let description = DADiskCopyDescription(disk) as? [CFString: Any],
+      let model = description[kDADiskDescriptionDeviceModelKey] as? String
+    else {
+      return false
+    }
+    return model.trimmingCharacters(in: .whitespaces) == diskImageDeviceModel
   }
 }

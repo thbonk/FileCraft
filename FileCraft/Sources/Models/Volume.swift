@@ -34,6 +34,10 @@ nonisolated internal struct Volume: Identifiable, Hashable, Sendable {
   internal let isInternal: Bool
   internal let isLocal: Bool
   internal let isRootFileSystem: Bool
+  /// Whether the volume belongs to a mounted disk image, such as a .dmg file.
+  internal let isDiskImage: Bool
+  /// The file system's UUID, which stays the same when the volume is mounted again; nil for most network volumes.
+  internal let uuid: String?
 
   internal var id: String {
     url.path(percentEncoded: false)
@@ -64,7 +68,9 @@ nonisolated internal struct Volume: Identifiable, Hashable, Sendable {
     isRemovable: Bool = false,
     isInternal: Bool = true,
     isLocal: Bool = true,
-    isRootFileSystem: Bool = false
+    isRootFileSystem: Bool = false,
+    isDiskImage: Bool = false,
+    uuid: String? = nil
   ) {
     self.url = url
     self.name = name
@@ -75,5 +81,7 @@ nonisolated internal struct Volume: Identifiable, Hashable, Sendable {
     self.isInternal = isInternal
     self.isLocal = isLocal
     self.isRootFileSystem = isRootFileSystem
+    self.isDiskImage = isDiskImage
+    self.uuid = uuid
   }
 }

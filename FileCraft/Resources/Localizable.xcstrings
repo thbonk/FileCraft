@@ -1548,6 +1548,16 @@
         }
       }
     },
+    "Change Wallpaper…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hintergrundbild ändern…"
+          }
+        }
+      }
+    },
     "Check for updates automatically" : {
       "comment" : "General settings: lets Sparkle check for updates once a day.",
       "localizations" : {
@@ -1570,6 +1580,16 @@
         }
       }
     },
+    "Choose the disks shown on the desktop, and the size and position of icons and names." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legen Sie fest, welche Festplatten der Schreibtisch zeigt und wie groß und wo Symbole und Namen erscheinen."
+          }
+        }
+      }
+    },
     "Choose…" : {
       "comment" : "Destination sheet: chooses any folder.",
       "localizations" : {
@@ -1577,6 +1597,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auswählen…"
+          }
+        }
+      }
+    },
+    "Clean Up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufräumen"
           }
         }
       }
@@ -1817,6 +1847,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bedingung"
+          }
+        }
+      }
+    },
+    "Connected servers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbundene Server"
           }
         }
       }
@@ -2375,6 +2415,26 @@
         }
       }
     },
+    "Desktop Options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibtischoptionen"
+          }
+        }
+      }
+    },
+    "Desktop Options…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibtischoptionen…"
+          }
+        }
+      }
+    },
     "Digits" : {
       "comment" : "Sequence Number rule: minimum number of digits, padded with zeros.",
       "localizations" : {
@@ -2393,6 +2453,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abmessungen"
+          }
+        }
+      }
+    },
+    "Disk images" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Festplatten-Images"
           }
         }
       }
@@ -2852,6 +2922,16 @@
         }
       }
     },
+    "External disks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Externe Festplatten"
+          }
+        }
+      }
+    },
     "F5 copies and F6 moves to the other pane, F7 creates a folder, F8 moves to the Trash." : {
       "localizations" : {
         "de" : {
@@ -3059,6 +3139,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "FileCraft benötigt den Festplattenvollzugriff, um diesen Ordner anzuzeigen."
+          }
+        }
+      }
+    },
+    "FileCraft shows the items of your Desktop folder and your disks in place of Finder's desktop, while FileCraft is running." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FileCraft zeigt die Objekte Ihres Ordners »Schreibtisch« und Ihre Festplatten anstelle des Schreibtischs des Finders, solange FileCraft läuft."
           }
         }
       }
@@ -3837,6 +3927,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Integration"
+          }
+        }
+      }
+    },
+    "Internal disks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interne Festplatten"
           }
         }
       }
@@ -6399,6 +6499,16 @@
         }
       }
     },
+    "Show on Desktop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Schreibtisch anzeigen"
+          }
+        }
+      }
+    },
     "Show Original" : {
       "localizations" : {
         "de" : {
@@ -7621,6 +7731,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "FileCraft als Standard-Dateibrowser verwenden"
+          }
+        }
+      }
+    },
+    "Use FileCraft desktop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibtisch von FileCraft verwenden"
           }
         }
       }

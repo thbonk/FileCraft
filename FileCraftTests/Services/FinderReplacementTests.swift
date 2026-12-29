@@ -82,6 +82,43 @@ internal struct FinderReplacementTests {
     await FinderReplacement(finder: FakeFinder(), desktop: hiddenByUser).applyAtLaunch(quitsFinder: false, hidesDesktop: false)
     #expect(hiddenByUser.showsDesktop == false)
   }
+
+  @Test
+  internal func `At launch the FileCraft desktop hides Finder's desktop`() async {
+    let desktop = FakeDesktop()
+
+    await FinderReplacement(finder: FakeFinder(), desktop: desktop)
+      .applyAtLaunch(quitsFinder: false, hidesDesktop: false, usesFileCraftDesktop: true)
+
+    #expect(desktop.showsDesktop == false)
+  }
+
+  @Test
+  internal func `Turning the FileCraft desktop on hides Finder's desktop and off shows it again`() async {
+    let finder = FakeFinder()
+    let desktop = FakeDesktop()
+    let replacement = FinderReplacement(finder: finder, desktop: desktop)
+
+    await replacement.setUsesFileCraftDesktop(true, hidesDesktop: false)
+    #expect(desktop.showsDesktop == false)
+
+    await replacement.setUsesFileCraftDesktop(false, hidesDesktop: false)
+    #expect(desktop.showsDesktop)
+    #expect(finder.events == ["quit", "launch", "quit", "launch"])
+  }
+
+  @Test
+  internal func `With Hide Finder's desktop on, the FileCraft desktop never shows Finder's desktop or restarts Finder`() async {
+    let finder = FakeFinder()
+    let desktop = FakeDesktop(showsDesktop: false)
+    let replacement = FinderReplacement(finder: finder, desktop: desktop)
+
+    await replacement.setUsesFileCraftDesktop(true, hidesDesktop: true)
+    await replacement.setUsesFileCraftDesktop(false, hidesDesktop: true)
+
+    #expect(desktop.showsDesktop == false)
+    #expect(finder.events.isEmpty)
+  }
 }
 
 /// A Finder that only records what happens to it.

@@ -20,7 +20,8 @@
 
 import SwiftUI
 
-/// The File, Edit and View menu commands of browser windows. They act on the key window through `FocusedValues.browserWindow`.
+/// The File, Edit and View menu commands of browser windows. They act on the key window through
+/// `FocusedValues.browserWindow`; the File and Edit commands also act on FileCraft's desktop (`FocusedValues.desktop`).
 internal struct BrowserCommands: Commands {
 
   // MARK: - Properties
@@ -29,6 +30,8 @@ internal struct BrowserCommands: Commands {
   internal var shelf: ShelfStore = .shared
 
   @FocusedValue(\.browserWindow) private var window
+  /// FileCraft's desktop while it is the key window; the File and Edit commands act on it as on a browser window.
+  @FocusedValue(\.desktop) private var desktop
   @FocusedValue(\.focusedFileTab) private var focusedFileTab
   @AppStorage(SettingsKeys.showsHiddenFiles.name) private var showsHiddenFiles = SettingsKeys.showsHiddenFiles.defaultValue
   @Environment(\.openWindow) private var openWindow
@@ -44,10 +47,10 @@ internal struct BrowserCommands: Commands {
       newItemButtons
       Divider()
       Button("Open") {
-        window?.activeTab.openSelection()
+        activeTab?.openSelection()
       }
       .keyboardShortcut("o", modifiers: .command)
-      .disabled(window?.activeTab.selection.isEmpty ?? true)
+      .disabled(activeTab?.selection.isEmpty ?? true)
       openWithMenu
       Button("Open in New Tab") {
         guard let tab = window?.activeTab else {
@@ -67,13 +70,13 @@ internal struct BrowserCommands: Commands {
     // After Close Tab and Close Window, in the order of the menus spec.
     CommandGroup(after: .saveItem) {
       Button("Get Info") {
-        window?.requestInfoWindows()
+        requestInfoWindows()
       }
       .keyboardShortcut("i", modifiers: .command)
-      .disabled(window?.activeTab.hasPathTargets != true)
+      .disabled(activeTab?.hasPathTargets != true)
       itemButtons
       Button("Show Original") {
-        guard let tab = window?.activeTab, let link = tab.selectedLink else {
+        guard let tab = activeTab, let link = tab.selectedLink else {
           return
         }
         Task {
@@ -81,14 +84,14 @@ internal struct BrowserCommands: Commands {
         }
       }
       .keyboardShortcut("r", modifiers: .command)
-      .disabled(window?.activeTab.selectedLink == nil)
+      .disabled(activeTab?.selectedLink == nil)
       Button("Quick Look") {
-        window?.activeTab.toggleQuickLook()
+        activeTab?.toggleQuickLook()
       }
       .keyboardShortcut("y", modifiers: .command)
-      .disabled(window?.activeTab.selection.isEmpty ?? true)
+      .disabled(activeTab?.selection.isEmpty ?? true)
       Button("Add to Sidebar") {
-        guard let urls = window?.activeTab.pathTargets else {
+        guard let urls = activeTab?.pathTargets else {
           return
         }
         Task {
@@ -96,7 +99,7 @@ internal struct BrowserCommands: Commands {
         }
       }
       .keyboardShortcut("t", modifiers: [.control, .command])
-      .disabled(window?.activeTab.hasPathTargets != true)
+      .disabled(activeTab?.hasPathTargets != true)
       Button("Add to Shelf") {
         guard let window else {
           return
@@ -219,18 +222,18 @@ internal struct BrowserCommands: Commands {
       .keyboardShortcut("v", modifiers: [.option, .command])
       .disabled(fileCommands?.canCreateItems != true || fileViewHasFocus == false)
       Button("Copy Path") {
-        window?.activeTab.copyPaths(as: .posix)
+        activeTab?.copyPaths(as: .posix)
       }
       .keyboardShortcut("c", modifiers: [.option, .command])
-      .disabled(window?.activeTab.hasPathTargets != true)
+      .disabled(activeTab?.hasPathTargets != true)
       Menu("Copy Path As") {
         ForEach(PathFormat.allCases, id: \.self) { format in
           Button(format.title) {
-            window?.activeTab.copyPaths(as: format)
+            activeTab?.copyPaths(as: format)
           }
         }
       }
-      .disabled(window?.activeTab.hasPathTargets != true)
+      .disabled(activeTab?.hasPathTargets != true)
       Button("Edit Path") {
         window?.layout.isPathBarVisible = true
         window?.activeTab.isEditingPath = true
@@ -238,14 +241,14 @@ internal struct BrowserCommands: Commands {
       .disabled(window?.activeTab.folderURL == nil)
       Divider()
       Button("Deselect All") {
-        window?.activeTab.deselectAll()
+        activeTab?.deselectAll()
       }
       .keyboardShortcut("a", modifiers: [.option, .command])
-      .disabled(window == nil)
+      .disabled(activeTab == nil)
       Button("Invert Selection") {
-        window?.activeTab.invertSelection()
+        activeTab?.invertSelection()
       }
-      .disabled(window == nil)
+      .disabled(activeTab == nil)
       Button("Select by Pattern…") {
         window?.isShowingSelectByPattern = true
       }
@@ -261,8 +264,26 @@ internal struct BrowserCommands: Commands {
 
   // MARK: - File Commands
 
+  /// The key browser window or, while it is active, the desktop.
+  private var target: (any FileCommandContext)? {
+    window ?? desktop
+  }
+
+  /// The tab the File and Edit commands act on.
+  private var activeTab: TabModel? {
+    target?.activeTab
+  }
+
   private var fileCommands: FileCommandModel? {
-    window?.fileCommands
+    target?.fileCommands
+  }
+
+  /// Get Info: one info window per selected item, or for the folder shown when nothing is selected.
+  private func requestInfoWindows() {
+    guard let target else {
+      return
+    }
+    target.infoWindowRequest = target.activeTab.pathTargets.compactMap { try? FileReference(url: $0) }
   }
 
   private var selectedURLs: [URL] {
@@ -296,12 +317,12 @@ internal struct BrowserCommands: Commands {
 
   @ViewBuilder private var itemButtons: some View {
     Button("Rename") {
-      guard let tab = window?.activeTab, let item = tab.selectedItems.first else {
+      guard let tab = activeTab, let item = tab.selectedItems.first else {
         return
       }
       tab.beginRename(item)
     }
-    .disabled(window?.activeTab.selection.count != 1 || window?.activeTab.renamingItemID != nil)
+    .disabled(activeTab?.selection.count != 1 || activeTab?.renamingItemID != nil)
     Button("Duplicate") {
       let urls = selectedURLs
       run { await $0.duplicate(urls) }
@@ -366,7 +387,7 @@ internal struct BrowserCommands: Commands {
       run { await $0.requestEmptyTrash() }
     }
     .keyboardShortcut(.delete, modifiers: [.shift, .command])
-    .disabled(window == nil)
+    .disabled(target == nil)
     Button("Eject") {
       run { await $0.eject() }
     }
@@ -388,15 +409,15 @@ internal struct BrowserCommands: Commands {
 
   /// File > Open With, from the applications the tab looked up for its selection.
   private var openWithMenu: some View {
-    OpenWithMenu(applications: window?.activeTab.openWithApplications ?? []) {
-      window?.activeTab.applicationChoiceRequest = window?.activeTab.selectedItems.map(\.url)
+    OpenWithMenu(applications: activeTab?.openWithApplications ?? []) {
+      activeTab?.applicationChoiceRequest = activeTab?.selectedItems.map(\.url)
     } open: { application in
-      guard let urls = window?.activeTab.selectedItems.map(\.url) else {
+      guard let urls = activeTab?.selectedItems.map(\.url) else {
         return
       }
       WorkspaceActions.open(urls, withApplicationAt: application)
     }
-    .disabled(window?.activeTab.selection.isEmpty ?? true)
+    .disabled(activeTab?.selection.isEmpty ?? true)
   }
 
   private var dualPane: Binding<Bool> {

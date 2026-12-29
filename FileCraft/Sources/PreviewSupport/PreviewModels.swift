@@ -36,6 +36,18 @@ extension BrowserWindowModel {
   }
 }
 
+extension DesktopModel {
+  /// A desktop showing the preview home folder's items, with cells kept in memory and settings in a preview suite.
+  internal static func preview(in language: PreviewFixtures.Language) -> DesktopModel {
+    DesktopModel(
+      location: .desktop(FileReference(unresolvedURL: PreviewFixtures.homeFolder.appending(path: "Desktop"))),
+      settings: SettingsStore(defaults: UserDefaults(suiteName: "FileCraftPreview") ?? .standard),
+      layoutStore: DesktopLayoutStore(),
+      listing: DirectoryListing(staticItems: PreviewFixtures.items(in: language).filter { $0.isHidden == false }),
+      size: CGSize(width: 900, height: 560))
+  }
+}
+
 extension UpdaterModel {
   /// A model with a stand-in updater that never checks for updates, keeping its settings in a preview suite.
   internal static func preview() -> UpdaterModel {

@@ -46,4 +46,13 @@ internal struct DockMenuTests {
 
     #expect(menu.items.map(\.title) == [String(localized: "New Window")])
   }
+
+  @Test
+  internal func `The Dock icon opens a browser window when only the desktop is shown`() {
+    #expect(AppDelegate.opensBrowserWindowOnReopen(visibleWindowIDs: ["desktop"]))
+    #expect(AppDelegate.opensBrowserWindowOnReopen(visibleWindowIDs: ["desktop", "browser-AppWindow-1"]) == false)
+    // Without the desktop, AppKit and SwiftUI decide as before.
+    #expect(AppDelegate.opensBrowserWindowOnReopen(visibleWindowIDs: []) == false)
+    #expect(AppDelegate.opensBrowserWindowOnReopen(visibleWindowIDs: ["com_apple_SwiftUI_Settings_window"]) == false)
+  }
 }

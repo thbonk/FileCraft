@@ -96,4 +96,17 @@ nonisolated internal enum SizeUnits: String, CaseIterable, Sendable, SettingsVal
   case binary
 }
 
+/// How FileCraft's desktop keeps its items arranged; `none` leaves them where the user put them.
+nonisolated internal enum DesktopSortOrder: String, CaseIterable, Sendable, SettingsValue {
+  case none
+  case name
+  case kind
+  case dateModified
+  case dateAdded
+  case size
+  case tags
+}
+
 extension ViewMode: SettingsValue {}
+
+extension LabelPosition: SettingsValue {}
