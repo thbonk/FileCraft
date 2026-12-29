@@ -52,30 +52,40 @@
 
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* FileCraft.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FileCraft.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E93E35C330E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35C530E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35C830E3E65700C5A8EB /* .openspec.yaml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = .openspec.yaml; sourceTree = "<group>"; };
+		E93E35C930E3E65700C5A8EB /* design.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = design.md; sourceTree = "<group>"; };
+		E93E35CA30E3E65700C5A8EB /* proposal.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = proposal.md; sourceTree = "<group>"; };
+		E93E35CB30E3E65700C5A8EB /* tasks.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = tasks.md; sourceTree = "<group>"; };
+		E93E35CD30E3E65700C5A8EB /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		E93E35CE30E3E65700C5A8EB /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		E93E35CF30E3E65700C5A8EB /* run.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = run.sh; sourceTree = "<group>"; };
+		E93E35D230E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35D430E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35D630E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35D830E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35DA30E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35DC30E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35DE30E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35E030E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35E230E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35E430E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35E630E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35E830E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35EA30E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35EC30E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35EE30E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35F030E3E65700C5A8EB /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
+		E93E35F330E3E65700C5A8EB /* .openspec.yaml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = .openspec.yaml; sourceTree = "<group>"; };
+		E93E35F430E3E65700C5A8EB /* design.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = design.md; sourceTree = "<group>"; };
+		E93E35F530E3E65700C5A8EB /* proposal.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = proposal.md; sourceTree = "<group>"; };
+		E93E35F630E3E65700C5A8EB /* tasks.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = tasks.md; sourceTree = "<group>"; };
+		E93E35F730E3E65700C5A8EB /* verification.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = verification.md; sourceTree = "<group>"; };
+		E93E35FC30E3E65700C5A8EB /* config.yaml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = config.yaml; sourceTree = "<group>"; };
 		E9AE7C083094F8DE00118188 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		E9AE7C0B3094F94500118188 /* LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSE.md; sourceTree = "<group>"; };
 		E9AE7C1130950A7C00118188 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
-		E9AE7C1B3095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C1D3095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C1F3095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C213095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C233095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C253095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C273095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C293095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C2B3095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C2D3095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C2F3095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C313095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C333095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C353095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C373095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C393095247C00118188 /* spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = spec.md; sourceTree = "<group>"; };
-		E9AE7C3C3095247C00118188 /* .openspec.yaml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = .openspec.yaml; sourceTree = "<group>"; };
-		E9AE7C3D3095247C00118188 /* design.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = design.md; sourceTree = "<group>"; };
-		E9AE7C3E3095247C00118188 /* proposal.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = proposal.md; sourceTree = "<group>"; };
-		E9AE7C3F3095247C00118188 /* tasks.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = tasks.md; sourceTree = "<group>"; };
-		E9AE7C443095247C00118188 /* config.yaml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = config.yaml; sourceTree = "<group>"; };
 		F1C7E5700000000000000008 /* FileCraftTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FileCraftTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F1C7E5800000000000000001 /* FileCraftHelper */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = FileCraftHelper; sourceTree = BUILT_PRODUCTS_DIR; };
 		F1C7E5800000000000000002 /* de.meandmymac.FileCraft.Helper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = de.meandmymac.FileCraft.Helper.plist; sourceTree = "<group>"; };
@@ -156,7 +166,7 @@
 		000000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				E9AE7C453095247C00118188 /* openspec */,
+				E93E35FD30E3E65700C5A8EB /* openspec */,
 				E9AE7C0D309506C900118188 /* docs */,
 				E9AE7C0B3094F94500118188 /* LICENSE.md */,
 				E9AE7C083094F8DE00118188 /* README.md */,
@@ -180,198 +190,256 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		E9AE7C1C3095247C00118188 /* appearance-and-accessibility */ = {
+		E93E35C430E3E65700C5A8EB /* desktop */ = {
 			isa = PBXGroup;
 			children = (
-				E9AE7C1B3095247C00118188 /* spec.md */,
+				E93E35C330E3E65700C5A8EB /* spec.md */,
 			);
-			path = "appearance-and-accessibility";
+			path = desktop;
 			sourceTree = "<group>";
 		};
-		E9AE7C1E3095247C00118188 /* batch-rename */ = {
+		E93E35C630E3E65700C5A8EB /* settings */ = {
 			isa = PBXGroup;
 			children = (
-				E9AE7C1D3095247C00118188 /* spec.md */,
-			);
-			path = "batch-rename";
-			sourceTree = "<group>";
-		};
-		E9AE7C203095247C00118188 /* browser-window */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C1F3095247C00118188 /* spec.md */,
-			);
-			path = "browser-window";
-			sourceTree = "<group>";
-		};
-		E9AE7C223095247C00118188 /* file-operations */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C213095247C00118188 /* spec.md */,
-			);
-			path = "file-operations";
-			sourceTree = "<group>";
-		};
-		E9AE7C243095247C00118188 /* file-views */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C233095247C00118188 /* spec.md */,
-			);
-			path = "file-views";
-			sourceTree = "<group>";
-		};
-		E9AE7C263095247C00118188 /* inspector */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C253095247C00118188 /* spec.md */,
-			);
-			path = inspector;
-			sourceTree = "<group>";
-		};
-		E9AE7C283095247C00118188 /* localization */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C273095247C00118188 /* spec.md */,
-			);
-			path = localization;
-			sourceTree = "<group>";
-		};
-		E9AE7C2A3095247C00118188 /* menus-and-shortcuts */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C293095247C00118188 /* spec.md */,
-			);
-			path = "menus-and-shortcuts";
-			sourceTree = "<group>";
-		};
-		E9AE7C2C3095247C00118188 /* navigation */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C2B3095247C00118188 /* spec.md */,
-			);
-			path = navigation;
-			sourceTree = "<group>";
-		};
-		E9AE7C2E3095247C00118188 /* onboarding */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C2D3095247C00118188 /* spec.md */,
-			);
-			path = onboarding;
-			sourceTree = "<group>";
-		};
-		E9AE7C303095247C00118188 /* privileged-helper */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C2F3095247C00118188 /* spec.md */,
-			);
-			path = "privileged-helper";
-			sourceTree = "<group>";
-		};
-		E9AE7C323095247C00118188 /* search-and-filter */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C313095247C00118188 /* spec.md */,
-			);
-			path = "search-and-filter";
-			sourceTree = "<group>";
-		};
-		E9AE7C343095247C00118188 /* settings */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C333095247C00118188 /* spec.md */,
+				E93E35C530E3E65700C5A8EB /* spec.md */,
 			);
 			path = settings;
 			sourceTree = "<group>";
 		};
-		E9AE7C363095247C00118188 /* shelf */ = {
+		E93E35C730E3E65700C5A8EB /* specs */ = {
 			isa = PBXGroup;
 			children = (
-				E9AE7C353095247C00118188 /* spec.md */,
-			);
-			path = shelf;
-			sourceTree = "<group>";
-		};
-		E9AE7C383095247C00118188 /* sidebar */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C373095247C00118188 /* spec.md */,
-			);
-			path = sidebar;
-			sourceTree = "<group>";
-		};
-		E9AE7C3A3095247C00118188 /* tabs-and-dual-pane */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C393095247C00118188 /* spec.md */,
-			);
-			path = "tabs-and-dual-pane";
-			sourceTree = "<group>";
-		};
-		E9AE7C3B3095247C00118188 /* specs */ = {
-			isa = PBXGroup;
-			children = (
-				E9AE7C1C3095247C00118188 /* appearance-and-accessibility */,
-				E9AE7C1E3095247C00118188 /* batch-rename */,
-				E9AE7C203095247C00118188 /* browser-window */,
-				E9AE7C223095247C00118188 /* file-operations */,
-				E9AE7C243095247C00118188 /* file-views */,
-				E9AE7C263095247C00118188 /* inspector */,
-				E9AE7C283095247C00118188 /* localization */,
-				E9AE7C2A3095247C00118188 /* menus-and-shortcuts */,
-				E9AE7C2C3095247C00118188 /* navigation */,
-				E9AE7C2E3095247C00118188 /* onboarding */,
-				E9AE7C303095247C00118188 /* privileged-helper */,
-				E9AE7C323095247C00118188 /* search-and-filter */,
-				E9AE7C343095247C00118188 /* settings */,
-				E9AE7C363095247C00118188 /* shelf */,
-				E9AE7C383095247C00118188 /* sidebar */,
-				E9AE7C3A3095247C00118188 /* tabs-and-dual-pane */,
+				E93E35C430E3E65700C5A8EB /* desktop */,
+				E93E35C630E3E65700C5A8EB /* settings */,
 			);
 			path = specs;
 			sourceTree = "<group>";
 		};
-		E9AE7C403095247C00118188 /* add-ui-specification */ = {
+		E93E35CC30E3E65700C5A8EB /* add-filecraft-desktop */ = {
 			isa = PBXGroup;
 			children = (
-				E9AE7C3B3095247C00118188 /* specs */,
-				E9AE7C3C3095247C00118188 /* .openspec.yaml */,
-				E9AE7C3D3095247C00118188 /* design.md */,
-				E9AE7C3E3095247C00118188 /* proposal.md */,
-				E9AE7C3F3095247C00118188 /* tasks.md */,
+				E93E35C730E3E65700C5A8EB /* specs */,
+				E93E35C830E3E65700C5A8EB /* .openspec.yaml */,
+				E93E35C930E3E65700C5A8EB /* design.md */,
+				E93E35CA30E3E65700C5A8EB /* proposal.md */,
+				E93E35CB30E3E65700C5A8EB /* tasks.md */,
+			);
+			path = "add-filecraft-desktop";
+			sourceTree = "<group>";
+		};
+		E93E35D030E3E65700C5A8EB /* b12-toolbar-order */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35CD30E3E65700C5A8EB /* main.swift */,
+				E93E35CE30E3E65700C5A8EB /* README.md */,
+				E93E35CF30E3E65700C5A8EB /* run.sh */,
+			);
+			path = "b12-toolbar-order";
+			sourceTree = "<group>";
+		};
+		E93E35D130E3E65700C5A8EB /* repros */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35D030E3E65700C5A8EB /* b12-toolbar-order */,
+			);
+			path = repros;
+			sourceTree = "<group>";
+		};
+		E93E35D330E3E65700C5A8EB /* appearance-and-accessibility */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35D230E3E65700C5A8EB /* spec.md */,
+			);
+			path = "appearance-and-accessibility";
+			sourceTree = "<group>";
+		};
+		E93E35D530E3E65700C5A8EB /* batch-rename */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35D430E3E65700C5A8EB /* spec.md */,
+			);
+			path = "batch-rename";
+			sourceTree = "<group>";
+		};
+		E93E35D730E3E65700C5A8EB /* browser-window */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35D630E3E65700C5A8EB /* spec.md */,
+			);
+			path = "browser-window";
+			sourceTree = "<group>";
+		};
+		E93E35D930E3E65700C5A8EB /* file-operations */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35D830E3E65700C5A8EB /* spec.md */,
+			);
+			path = "file-operations";
+			sourceTree = "<group>";
+		};
+		E93E35DB30E3E65700C5A8EB /* file-views */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35DA30E3E65700C5A8EB /* spec.md */,
+			);
+			path = "file-views";
+			sourceTree = "<group>";
+		};
+		E93E35DD30E3E65700C5A8EB /* inspector */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35DC30E3E65700C5A8EB /* spec.md */,
+			);
+			path = inspector;
+			sourceTree = "<group>";
+		};
+		E93E35DF30E3E65700C5A8EB /* localization */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35DE30E3E65700C5A8EB /* spec.md */,
+			);
+			path = localization;
+			sourceTree = "<group>";
+		};
+		E93E35E130E3E65700C5A8EB /* menus-and-shortcuts */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35E030E3E65700C5A8EB /* spec.md */,
+			);
+			path = "menus-and-shortcuts";
+			sourceTree = "<group>";
+		};
+		E93E35E330E3E65700C5A8EB /* navigation */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35E230E3E65700C5A8EB /* spec.md */,
+			);
+			path = navigation;
+			sourceTree = "<group>";
+		};
+		E93E35E530E3E65700C5A8EB /* onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35E430E3E65700C5A8EB /* spec.md */,
+			);
+			path = onboarding;
+			sourceTree = "<group>";
+		};
+		E93E35E730E3E65700C5A8EB /* privileged-helper */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35E630E3E65700C5A8EB /* spec.md */,
+			);
+			path = "privileged-helper";
+			sourceTree = "<group>";
+		};
+		E93E35E930E3E65700C5A8EB /* search-and-filter */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35E830E3E65700C5A8EB /* spec.md */,
+			);
+			path = "search-and-filter";
+			sourceTree = "<group>";
+		};
+		E93E35EB30E3E65700C5A8EB /* settings */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35EA30E3E65700C5A8EB /* spec.md */,
+			);
+			path = settings;
+			sourceTree = "<group>";
+		};
+		E93E35ED30E3E65700C5A8EB /* shelf */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35EC30E3E65700C5A8EB /* spec.md */,
+			);
+			path = shelf;
+			sourceTree = "<group>";
+		};
+		E93E35EF30E3E65700C5A8EB /* sidebar */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35EE30E3E65700C5A8EB /* spec.md */,
+			);
+			path = sidebar;
+			sourceTree = "<group>";
+		};
+		E93E35F130E3E65700C5A8EB /* tabs-and-dual-pane */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35F030E3E65700C5A8EB /* spec.md */,
+			);
+			path = "tabs-and-dual-pane";
+			sourceTree = "<group>";
+		};
+		E93E35F230E3E65700C5A8EB /* specs */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35D330E3E65700C5A8EB /* appearance-and-accessibility */,
+				E93E35D530E3E65700C5A8EB /* batch-rename */,
+				E93E35D730E3E65700C5A8EB /* browser-window */,
+				E93E35D930E3E65700C5A8EB /* file-operations */,
+				E93E35DB30E3E65700C5A8EB /* file-views */,
+				E93E35DD30E3E65700C5A8EB /* inspector */,
+				E93E35DF30E3E65700C5A8EB /* localization */,
+				E93E35E130E3E65700C5A8EB /* menus-and-shortcuts */,
+				E93E35E330E3E65700C5A8EB /* navigation */,
+				E93E35E530E3E65700C5A8EB /* onboarding */,
+				E93E35E730E3E65700C5A8EB /* privileged-helper */,
+				E93E35E930E3E65700C5A8EB /* search-and-filter */,
+				E93E35EB30E3E65700C5A8EB /* settings */,
+				E93E35ED30E3E65700C5A8EB /* shelf */,
+				E93E35EF30E3E65700C5A8EB /* sidebar */,
+				E93E35F130E3E65700C5A8EB /* tabs-and-dual-pane */,
+			);
+			path = specs;
+			sourceTree = "<group>";
+		};
+		E93E35F830E3E65700C5A8EB /* add-ui-specification */ = {
+			isa = PBXGroup;
+			children = (
+				E93E35D130E3E65700C5A8EB /* repros */,
+				E93E35F230E3E65700C5A8EB /* specs */,
+				E93E35F330E3E65700C5A8EB /* .openspec.yaml */,
+				E93E35F430E3E65700C5A8EB /* design.md */,
+				E93E35F530E3E65700C5A8EB /* proposal.md */,
+				E93E35F630E3E65700C5A8EB /* tasks.md */,
+				E93E35F730E3E65700C5A8EB /* verification.md */,
 			);
 			path = "add-ui-specification";
 			sourceTree = "<group>";
 		};
-		E9AE7C413095247C00118188 /* archive */ = {
+		E93E35F930E3E65700C5A8EB /* archive */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			path = archive;
 			sourceTree = "<group>";
 		};
-		E9AE7C423095247C00118188 /* changes */ = {
+		E93E35FA30E3E65700C5A8EB /* changes */ = {
 			isa = PBXGroup;
 			children = (
-				E9AE7C403095247C00118188 /* add-ui-specification */,
-				E9AE7C413095247C00118188 /* archive */,
+				E93E35CC30E3E65700C5A8EB /* add-filecraft-desktop */,
+				E93E35F830E3E65700C5A8EB /* add-ui-specification */,
+				E93E35F930E3E65700C5A8EB /* archive */,
 			);
 			path = changes;
 			sourceTree = "<group>";
 		};
-		E9AE7C433095247C00118188 /* specs */ = {
+		E93E35FB30E3E65700C5A8EB /* specs */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			path = specs;
 			sourceTree = "<group>";
 		};
-		E9AE7C453095247C00118188 /* openspec */ = {
+		E93E35FD30E3E65700C5A8EB /* openspec */ = {
 			isa = PBXGroup;
 			children = (
-				E9AE7C423095247C00118188 /* changes */,
-				E9AE7C433095247C00118188 /* specs */,
-				E9AE7C443095247C00118188 /* config.yaml */,
+				E93E35FA30E3E65700C5A8EB /* changes */,
+				E93E35FB30E3E65700C5A8EB /* specs */,
+				E93E35FC30E3E65700C5A8EB /* config.yaml */,
 			);
 			path = openspec;
 			sourceTree = "<group>";
