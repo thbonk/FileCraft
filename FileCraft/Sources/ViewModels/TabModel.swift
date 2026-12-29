@@ -117,6 +117,8 @@ internal final class TabModel: Identifiable {
   internal var quickLookURL: URL?
   /// The column that selects its first item once loaded, after → moved into it.
   internal private(set) var pendingFirstSelectionColumn: Int?
+  /// Increases when items were created, so that columns whose listing already shows them select them.
+  internal private(set) var createdItemsRequest = 0
   /// Increases whenever the listing changed on disk, so that views reload dependent data.
   internal private(set) var refreshGeneration = 0
   /// Increases when the tab's file view should take keyboard focus, as after Tab in the other pane.
@@ -162,6 +164,39 @@ internal final class TabModel: Identifiable {
 
   internal var folderURL: URL? {
     location.folderURL
+  }
+
+  /// The folder that New Folder, New Text File, Paste and Move Items Here put items into. In column view it is
+  /// the deepest open column's folder, as in Finder: inside a selected folder, next to a selected file. Clicking
+  /// folders in columns does not change `location`, so `folderURL` stays at the first column (issue #7).
+  internal var currentFolderURL: URL? {
+    guard viewSettings.viewMode == .columns, let deepest = columnChain.last else {
+      return folderURL
+    }
+    return deepest.url
+  }
+
+  /// The folder holding the selected items, where New Folder with Selection creates its folder. In column view it
+  /// is the folder of the deepest column with a selection, so that a selected folder is never moved into itself.
+  internal var selectionFolderURL: URL? {
+    guard
+      viewSettings.viewMode == .columns,
+      let column = columnSelections.filter({ $0.value.isEmpty == false }).keys.max(),
+      column > 0,
+      columnChain.indices.contains(column - 1)
+    else {
+      return folderURL
+    }
+    return columnChain[column - 1].url
+  }
+
+  /// Whether the tab lists the contents of `folder`: its own folder or, in column view, an open column's folder.
+  internal func showsContents(of folder: URL) -> Bool {
+    let path = folder.comparablePath
+    if folderURL?.comparablePath == path {
+      return true
+    }
+    return viewSettings.viewMode == .columns && columnChain.contains { $0.url.comparablePath == path }
   }
 
   /// The selected item identifiers, bound to the file views.
@@ -637,6 +672,27 @@ internal final class TabModel: Identifiable {
     selectInColumn(column, selection: [first.id], items: items)
   }
 
+  /// Selects the created items that a deeper column shows, and starts renaming the one New Folder asked for; call
+  /// it whenever the column's items change. The first column shows the tab's listing, which applies them itself.
+  internal func applyPendingCreatedItems(inColumn column: Int, items: [FileItem]) {
+    guard column > 0, pendingCreatedPaths.isEmpty == false else {
+      return
+    }
+    let matches = items.filter { pendingCreatedPaths.contains(Self.revealKey(for: $0.url)) }
+    guard matches.isEmpty == false else {
+      return
+    }
+    selectInColumn(column, selection: Set(matches.map(\.id)), items: items)
+    // Items that appear in a later listing change are added then.
+    if matches.count == pendingCreatedPaths.count {
+      pendingCreatedPaths.removeAll()
+    }
+    if let path = pendingRenamePath, let item = matches.first(where: { Self.revealKey(for: $0.url) == path }) {
+      pendingRenamePath = nil
+      beginRename(item)
+    }
+  }
+
   /// Returns from `column` to its parent column, as ← does: the column stays open, its selection ends.
   internal func leaveColumn(_ column: Int) {
     guard column > 0, columnChain.indices.contains(column - 1) else {
@@ -779,6 +835,7 @@ internal final class TabModel: Identifiable {
     }
     pendingCreatedPaths = Set(urls.map(Self.revealKey(for:)))
     pendingRenamePath = renaming.map(Self.revealKey(for:))
+    createdItemsRequest += 1
     applyPendingCreatedItems()
   }
 
@@ -1164,7 +1221,12 @@ internal final class TabModel: Identifiable {
     guard matches.isEmpty == false else {
       return
     }
-    selectionModel.replace(with: Set(matches.map(\.id)))
+    if viewSettings.viewMode == .columns {
+      // The first column binds its selection to `columnSelections`, not to the tab's selection.
+      selectInColumn(0, selection: Set(matches.map(\.id)), items: listing.items)
+    } else {
+      selectionModel.replace(with: Set(matches.map(\.id)))
+    }
     // Items that appear in a later listing change are added then.
     if matches.count == pendingCreatedPaths.count {
       pendingCreatedPaths.removeAll()

@@ -161,9 +161,15 @@ private struct BrowserColumn: View {
     // → asks for the first item either before the column has loaded or after, so both changes apply it.
     .onChange(of: items.map(\.id), initial: true) {
       tab.applyPendingFirstSelection(inColumn: index, items: items)
+      // Selects and renames an item that New Folder or Paste created in this column's folder.
+      tab.applyPendingCreatedItems(inColumn: index, items: items)
     }
     .onChange(of: tab.pendingFirstSelectionColumn) {
       tab.applyPendingFirstSelection(inColumn: index, items: items)
+    }
+    // The column's listing may show a created item before the command asks for it.
+    .onChange(of: tab.createdItemsRequest) {
+      tab.applyPendingCreatedItems(inColumn: index, items: items)
     }
     .task(id: ListingKey(folder: folder, includesHiddenItems: showsHiddenFiles)) {
       guard rootListing == nil, let folder else {

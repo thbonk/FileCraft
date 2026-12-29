@@ -87,6 +87,7 @@ nonisolated internal enum FileCopier {
       }
       throw OperationFailure.error(code: cause, item: source)
     }
+    Quarantine.copyAttribute(from: source, to: destination)
   }
 
   /// Creates the folder of a copied folder, accessible to the user while its contents are copied; the folder's
@@ -118,6 +119,7 @@ nonisolated internal enum FileCopier {
     guard code == 0 else {
       throw OperationFailure.error(code: code, item: source)
     }
+    Quarantine.copyAttribute(from: source, to: destination)
   }
 
   /// The names of the items in `folder`, hidden ones included, in Finder order.

@@ -253,26 +253,18 @@ internal struct FileBackgroundContextMenu: View {
 
   internal var body: some View {
     @Bindable var tab = tab
-    let isTabFolder = folder == nil || folder?.comparablePath == tab.folderURL?.comparablePath
+    // In column view each column's menu acts on that column's folder, not on the first column's.
     let target = folder ?? tab.folderURL
-    if isTabFolder, tab.folderURL != nil {
+    if let target {
       Button("New Folder") {
-        run { await $0.newFolder() }
+        run { await $0.newFolder(in: target) }
       }
       Button("New Text File") {
-        run { await $0.newTextFile() }
+        run { await $0.newTextFile(in: target) }
       }
-    }
-    if let target {
       Button("Paste") {
         let urls = PasteboardActions.fileURLs()
-        run { commands in
-          if isTabFolder {
-            await commands.paste(urls)
-          } else {
-            _ = await commands.transfer(urls, to: target, kind: .copy)
-          }
-        }
+        run { await $0.paste(urls, into: target) }
       }
       .disabled(PasteboardActions.fileURLs().isEmpty)
       Button("Get Info") {

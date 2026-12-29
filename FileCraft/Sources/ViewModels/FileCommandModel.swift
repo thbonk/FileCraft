@@ -104,7 +104,7 @@ internal final class FileCommandModel {
 
   /// Whether new items can be created, which needs a folder as the location.
   internal var canCreateItems: Bool {
-    tab?.folderURL != nil
+    tab?.currentFolderURL != nil
   }
 
   internal var hasSelection: Bool {
@@ -142,9 +142,10 @@ internal final class FileCommandModel {
 
   // MARK: - Creating
 
-  /// File > New Folder: creates "untitled folder" in the current folder, selects it and starts renaming it.
-  internal func newFolder() async {
-    guard let tab, let folder = tab.folderURL else {
+  /// File > New Folder: creates "untitled folder" in `folder` or the current folder, selects it and starts
+  /// renaming it.
+  internal func newFolder(in folder: URL? = nil) async {
+    guard let tab, let folder = folder ?? tab.currentFolderURL else {
       return
     }
     do {
@@ -159,7 +160,7 @@ internal final class FileCommandModel {
   /// File > New Folder with Selection: creates a folder, moves the selected items into it, selects it and starts
   /// renaming it.
   internal func newFolderWithSelection(_ items: [URL]) async {
-    guard let tab, let folder = tab.folderURL else {
+    guard let tab, let folder = tab.selectionFolderURL else {
       return
     }
     guard items.isEmpty == false else {
@@ -179,9 +180,9 @@ internal final class FileCommandModel {
     }
   }
 
-  /// File > New Text File: creates an empty "untitled.txt" in the current folder and selects it.
-  internal func newTextFile() async {
-    guard let tab, let folder = tab.folderURL else {
+  /// File > New Text File: creates an empty "untitled.txt" in `folder` or the current folder and selects it.
+  internal func newTextFile(in folder: URL? = nil) async {
+    guard let tab, let folder = folder ?? tab.currentFolderURL else {
       return
     }
     do {
@@ -273,7 +274,7 @@ internal final class FileCommandModel {
     } else {
       undoRegistrar.registerMove(finished.transfers, actionName: actionName)
     }
-    if let tab = window?.activeTab, tab.folderURL?.comparablePath == folder.comparablePath {
+    if let tab = window?.activeTab, tab.showsContents(of: folder) {
       tab.selectCreatedItems(finished.results)
     }
     return finished.transfers
@@ -282,7 +283,7 @@ internal final class FileCommandModel {
   /// The shelf's Copy Items to Current Folder and Move Items to Current Folder: copies or moves `urls` into the
   /// active tab's folder. Moved items stay on `shelf`, pointing to their new places.
   internal func transferShelfItems(_ urls: [URL], kind: FileOperationKind, shelf: ShelfStore = .shared) async {
-    guard let folder = tab?.folderURL else {
+    guard let folder = tab?.currentFolderURL else {
       return
     }
     let moves = await transfer(urls, to: folder, kind: kind)
@@ -291,9 +292,10 @@ internal final class FileCommandModel {
     }
   }
 
-  /// Edit > Paste: copies `urls` into the current folder, or moves them when they are the items cut last.
-  internal func paste(_ urls: [URL]) async {
-    guard let folder = tab?.folderURL else {
+  /// Edit > Paste: copies `urls` into `folder` or the current folder, or moves them when they are the items cut
+  /// last.
+  internal func paste(_ urls: [URL], into folder: URL? = nil) async {
+    guard let folder = folder ?? tab?.currentFolderURL else {
       return
     }
     await transfer(urls, to: folder, kind: clipboard.takeCut(urls) ? .move : .copy)
@@ -301,7 +303,7 @@ internal final class FileCommandModel {
 
   /// Edit > Move Items Here: moves the items on the pasteboard into the current folder.
   internal func moveItemsHere() async {
-    guard let folder = tab?.folderURL else {
+    guard let folder = tab?.currentFolderURL else {
       return
     }
     let urls = pasteboardURLs()
@@ -430,9 +432,7 @@ internal final class FileCommandModel {
 
   /// Selects the results when the setting asks for it and the active tab shows `folder`.
   private func selectResults(_ urls: [URL], in folder: URL) {
-    guard settings.value(for: SettingsKeys.selectsResult), let tab = window?.activeTab,
-      tab.folderURL?.comparablePath == folder.comparablePath
-    else {
+    guard settings.value(for: SettingsKeys.selectsResult), let tab = window?.activeTab, tab.showsContents(of: folder) else {
       return
     }
     tab.selectCreatedItems(urls)

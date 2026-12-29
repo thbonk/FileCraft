@@ -314,6 +314,20 @@ internal struct FileOperationEngineTests {
     #expect(QuarantineTests.quarantine(of: applications.appending(path: "Tool.app")) == "0183;6533c2a1;Safari;6E4C2B1A")
   }
 
+  /// In a signed FileCraft, `copyfile(3)` writes a copy's quarantine without the download time and agent.
+  @Test
+  internal func `A copied file keeps its quarantine unchanged`() async throws {
+    let directory = try TemporaryDirectory()
+    try directory.createFolder("Downloads")
+    let file = try directory.createFile("Downloads/notes.txt", contents: "n")
+    try QuarantineTests.setQuarantine("0083;6533c2a1;Safari;6E4C2B1A", on: file)
+    let documents = try directory.createFolder("Documents")
+
+    _ = try await run(FileOperationRequest(kind: .copy, sources: [file], destination: documents))
+
+    #expect(QuarantineTests.quarantine(of: documents.appending(path: "notes.txt")) == "0083;6533c2a1;Safari;6E4C2B1A")
+  }
+
   /// Finder lifts translocation only for an app moved on its own. Moved together with other items, the app might
   /// otherwise run in place next to files that came with it, which translocation keeps it from loading.
   @Test
