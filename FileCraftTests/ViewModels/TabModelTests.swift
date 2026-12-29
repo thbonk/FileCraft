@@ -237,6 +237,70 @@ internal struct TabModelTests {
   }
 
   @Test
+  internal func `In column view new items go into the deepest open column, in other views into the tab's folder`() {
+    let docs = folder("/tmp/Root/Docs/")
+    let note = file("/tmp/Root/Docs/note.txt")
+    let tab = TabModel(
+      location: .folder(FileReference(unresolvedURL: URL(filePath: "/tmp/Root"))),
+      viewSettings: ViewSettings(),
+      listing: DirectoryListing(staticItems: [docs]))
+    tab.viewSettings.viewMode = .columns
+    let withoutColumns = tab.currentFolderURL?.comparablePath
+
+    tab.selectInColumn(0, selection: [docs.id], items: [docs])
+    let withFolderSelected = tab.currentFolderURL?.comparablePath
+    tab.selectInColumn(1, selection: [note.id], items: [note])
+    let withFileSelected = tab.currentFolderURL?.comparablePath
+    tab.viewSettings.viewMode = .list
+
+    #expect(withoutColumns == "/tmp/Root")
+    #expect(withFolderSelected == "/tmp/Root/Docs")
+    #expect(withFileSelected == "/tmp/Root/Docs")
+    #expect(tab.currentFolderURL?.comparablePath == "/tmp/Root")
+  }
+
+  @Test
+  internal func `In column view the selection's folder is the folder of the column holding it`() {
+    let docs = folder("/tmp/Root/Docs/")
+    let inner = folder("/tmp/Root/Docs/Inner/")
+    let tab = TabModel(
+      location: .folder(FileReference(unresolvedURL: URL(filePath: "/tmp/Root"))),
+      viewSettings: ViewSettings(),
+      listing: DirectoryListing(staticItems: [docs]))
+    tab.viewSettings.viewMode = .columns
+
+    tab.selectInColumn(0, selection: [docs.id], items: [docs])
+    let withFirstColumnSelection = tab.selectionFolderURL?.comparablePath
+    tab.selectInColumn(1, selection: [inner.id], items: [inner])
+
+    #expect(withFirstColumnSelection == "/tmp/Root")
+    #expect(tab.selectionFolderURL?.comparablePath == "/tmp/Root/Docs")
+  }
+
+  @Test
+  internal func `A deeper column selects a created item and starts renaming it`() {
+    let docs = folder("/tmp/Root/Docs/")
+    let created = folder("/tmp/Root/Docs/untitled folder/")
+    let note = file("/tmp/Root/Docs/note.txt")
+    let tab = TabModel(
+      location: .folder(FileReference(unresolvedURL: URL(filePath: "/tmp/Root"))),
+      viewSettings: ViewSettings(),
+      listing: DirectoryListing(staticItems: [docs]))
+    tab.viewSettings.viewMode = .columns
+    tab.selectInColumn(0, selection: [docs.id], items: [docs])
+
+    tab.selectCreatedItems([created.url], renaming: created.url)
+    tab.applyPendingCreatedItems(inColumn: 1, items: [note])
+    let renamingBeforeListed = tab.renamingItemID
+    tab.applyPendingCreatedItems(inColumn: 1, items: [note, created])
+
+    #expect(renamingBeforeListed == nil)
+    #expect(tab.columnSelections[1] == [created.id])
+    #expect(tab.columnSelections[0] == [docs.id])
+    #expect(tab.renamingItemID == created.id)
+  }
+
+  @Test
   internal func `Switching to column view keeps the selection`() {
     let items = [file("/tmp/a.txt"), file("/tmp/b.txt"), file("/tmp/c.txt")]
     let tab = TabModel(location: .tag("Test"), listing: DirectoryListing(staticItems: items))

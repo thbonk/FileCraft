@@ -149,6 +149,55 @@ internal struct FileCommandTests {
   }
 
   @Test
+  internal func `New Folder after navigating into a subfolder creates the folder there`() async throws {
+    let directory = try TemporaryDirectory()
+    let fixture = try await Fixture(in: directory)
+    let subfolder = try directory.createFolder("Downloads")
+    let name = UniqueNameGenerator().untitledFolderName(existingNames: [])
+
+    fixture.tab.navigate(toFolder: subfolder)
+    await fixture.commands.newFolder()
+
+    #expect(fixture.exists(subfolder.appending(path: name)))
+    #expect(fixture.exists(directory.url.appending(path: name)) == false)
+  }
+
+  /// Issue #7: clicking a folder in column view opens it in the next column without changing the tab's location.
+  @Test
+  internal func `In column view New Folder creates the folder in the folder opened in the last column`() async throws {
+    let directory = try TemporaryDirectory()
+    let subfolder = try directory.createFolder("Downloads")
+    let item = FileItem(url: subfolder, isDirectory: true)
+    let fixture = try await Fixture(in: directory, items: [item])
+    let name = UniqueNameGenerator().untitledFolderName(existingNames: [])
+    fixture.tab.viewSettings.viewMode = .columns
+    fixture.tab.selectInColumn(0, selection: [item.id], items: [item])
+
+    await fixture.commands.newFolder()
+    await fixture.commands.newTextFile()
+
+    #expect(fixture.exists(subfolder.appending(path: name)))
+    #expect(fixture.exists(directory.url.appending(path: name)) == false)
+    #expect(try fixture.contents(of: subfolder).count == 2)
+  }
+
+  @Test
+  internal func `In column view New Folder with Selection creates the folder next to the selected folder`() async throws {
+    let directory = try TemporaryDirectory()
+    let subfolder = try directory.createFolder("Downloads")
+    let item = FileItem(url: subfolder, isDirectory: true)
+    let fixture = try await Fixture(in: directory, items: [item])
+    let name = UniqueNameGenerator().untitledFolderName(existingNames: [Fixture.trashName, "Downloads"])
+    fixture.tab.viewSettings.viewMode = .columns
+    fixture.tab.selectInColumn(0, selection: [item.id], items: [item])
+
+    await fixture.commands.newFolderWithSelection([subfolder])
+
+    #expect(fixture.exists(directory.url.appending(path: name).appending(path: "Downloads")))
+    #expect(fixture.commands.failure == nil)
+  }
+
+  @Test
   internal func `New Folder with Selection moves the items into a new folder, and Undo moves them out again`() async throws {
     let directory = try TemporaryDirectory()
     let fixture = try await Fixture(in: directory)
